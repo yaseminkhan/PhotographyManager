@@ -1,20 +1,29 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { useAuth } from '../data/auth'
 import './Login.css'
 
 export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
 
   const navigate = useNavigate()
+  const location = useLocation()
+  const { login } = useAuth()
 
   function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    // Temporary login functionality
-    // Redirect to Home without checking credentials
-    navigate('/')
+    if (!login(email, password)) {
+      setError('Incorrect email or password.')
+      return
+    }
+
+    const from = (location.state as { from?: unknown } | null)?.from
+    const destination = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/'
+    navigate(destination, { replace: true })
   }
 
   return (
@@ -46,6 +55,8 @@ export default function Login() {
                 id="login-email"
                 type="email"
                 placeholder="Enter your email"
+                autoComplete="username"
+                required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
               />
@@ -59,10 +70,14 @@ export default function Login() {
                 id="login-password"
                 type="password"
                 placeholder="Enter your password"
+                autoComplete="current-password"
+                required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
             </div>
+
+            {error && <p className="login-error" role="alert">{error}</p>}
 
             {/* Login button */}
             <button type="submit" className="login-button">
@@ -70,6 +85,8 @@ export default function Login() {
             </button>
 
           </form>
+
+          <Link to="/" className="login-back">BACK TO HOME</Link>
 
         </div>
 

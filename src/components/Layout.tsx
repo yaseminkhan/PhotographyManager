@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink, Link, useLocation } from 'react-router'
-import { House, Images, ShoppingBag, LogOut } from 'lucide-react'
+import { House, Images, ShoppingBag, LogIn, LogOut } from 'lucide-react'
+import { useAuth } from '../data/auth'
 import './Layout.css'
 
 const links = [
@@ -11,6 +12,7 @@ const links = [
 
 export default function Layout({ children }: { children: ReactNode }) {
   const location = useLocation()
+  const { isAuthenticated, logout } = useAuth()
 
   // Keep the full sidebar on the Home page.
   const isHomePage = location.pathname === '/'
@@ -35,7 +37,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             return (
               <NavLink
                 key={link.to}
-                to={link.to}
+                to={link.to === '/purchasing' && !isAuthenticated ? '/purchasing/preview' : link.to}
                 end={link.to === '/'}
                 title={link.label}
                 className={({ isActive }) =>
@@ -50,9 +52,14 @@ export default function Layout({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Logout */}
-        <Link to="/login" className="site-sidebar-logout" title="LOGOUT">
-          <LogOut className="site-sidebar-icon" size={20} strokeWidth={1.5} />
-          <span className="site-sidebar-label">LOGOUT</span>
+        <Link
+          to={isAuthenticated ? '/' : '/login'}
+          onClick={isAuthenticated ? logout : undefined}
+          className="site-sidebar-logout"
+          title={isAuthenticated ? 'LOGOUT' : 'LOGIN'}
+        >
+          {isAuthenticated ? <LogOut className="site-sidebar-icon" size={20} strokeWidth={1.5} /> : <LogIn className="site-sidebar-icon" size={20} strokeWidth={1.5} />}
+          <span className="site-sidebar-label">{isAuthenticated ? 'LOGOUT' : 'LOGIN'}</span>
         </Link>
 
       </aside>

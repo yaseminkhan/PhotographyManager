@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Layout from '../components/Layout'
+import { useAuth } from '../data/auth'
 import ViewerImage from '../components/ViewerImage'
 import { useLibrary } from '../data/library'
 import './ImagePages.css'
@@ -19,6 +20,7 @@ export default function ImagePreviewPage() {
   const { collectionId = '', imageId = '' } = useParams()
   const navigate = useNavigate()
   const { getCollection } = useLibrary()
+  const { isAuthenticated } = useAuth()
 
   const collection = getCollection(collectionId)
   const images = collection?.images ?? []
@@ -73,12 +75,12 @@ export default function ImagePreviewPage() {
             <span>BACK TO COLLECTION</span>
           </Link>
 
-          <Link
+          {isAuthenticated && <Link
             to={`/collections/${collection.id}/images/${image.id}`}
             className="btn btn-secondary image-preview-exit"
           >
             Exit preview
-          </Link>
+          </Link>}
 
         </div>
 

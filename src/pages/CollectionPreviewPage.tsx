@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import Layout from '../components/Layout'
+import { useAuth } from '../data/auth'
 import Thumbnail from '../components/Thumbnail'
 import { useLibrary } from '../data/library'
 import './CollectionPage.css'
@@ -9,6 +10,7 @@ import './CollectionPage.css'
 export default function CollectionPreviewPage() {
   const { collectionId = '' } = useParams()
   const { getCollection } = useLibrary()
+  const { isAuthenticated } = useAuth()
 
   const collection = getCollection(collectionId)
 
@@ -37,12 +39,12 @@ export default function CollectionPreviewPage() {
             <span>BACK TO ALL COLLECTIONS</span>
           </Link>
 
-          <Link
+          {isAuthenticated && <Link
             to={`/collections/${collection.id}`}
             className="btn btn-secondary"
           >
             Exit preview
-          </Link>
+          </Link>}
         </div>
 
         {/* Collection information */}

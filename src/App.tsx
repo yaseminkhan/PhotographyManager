@@ -1,5 +1,7 @@
-import { Link, Route, Routes } from 'react-router'
-import { LibraryProvider } from './data/library'
+import type { ReactNode } from 'react'
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
+import { LibraryProvider, useLibrary } from './data/library'
+import { AuthProvider, useAuth } from './data/auth'
 
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -32,16 +34,39 @@ function NotFound() {
   )
 }
 
+function RequirePhotographer({ children }: { children: ReactNode }) {
+  const { isAuthenticated } = useAuth()
+  const location = useLocation()
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
+  }
+
+  return children
+}
+
+function CollectionPreviewAccess({ children }: { children: ReactNode }) {
+  const { collectionId = '' } = useParams()
+  const { getCollection } = useLibrary()
+  const { isAuthenticated } = useAuth()
+
+  if (getCollection(collectionId)?.isPrivate && !isAuthenticated) {
+    return <RequirePhotographer>{children}</RequirePhotographer>
+  }
+
+  return children
+}
+
 export default function App() {
   return (
-    <LibraryProvider>
+    <LibraryProvider><AuthProvider>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/purchasing" element={<PurchasingPage />} />
+        <Route path="/purchasing" element={<RequirePhotographer><PurchasingPage /></RequirePhotographer>} />
         <Route path="/purchasing/preview" element={<PurchasingPreviewPage />} />
-        <Route path="/purchasing/history" element={<PurchaseHistoryPage />} />
+        <Route path="/purchasing/history" element={<RequirePhotographer><PurchaseHistoryPage /></RequirePhotographer>} />
 
         {/* Collections page */}
         <Route path="/collections" element={<Collections />} />
@@ -49,31 +74,31 @@ export default function App() {
         {/* Existing collection routes */}
         <Route
           path="/collections/:collectionId"
-          element={<CollectionPage />}
+          element={<RequirePhotographer><CollectionPage /></RequirePhotographer>}
         />
 
         <Route
           path="/collections/:collectionId/images/:imageId"
-          element={<ImageEditPage />}
+          element={<RequirePhotographer><ImageEditPage /></RequirePhotographer>}
         />
 
         <Route
           path="/collections/:collectionId/upload"
-          element={<UploadImagesPage />}
+          element={<RequirePhotographer><UploadImagesPage /></RequirePhotographer>}
         />
 
         <Route
           path="/collections/:collectionId/preview"
-          element={<CollectionPreviewPage />}
+          element={<CollectionPreviewAccess><CollectionPreviewPage /></CollectionPreviewAccess>}
         />
 
         <Route
           path="/collections/:collectionId/preview/images/:imageId"
-          element={<ImagePreviewPage />}
+          element={<CollectionPreviewAccess><ImagePreviewPage /></CollectionPreviewAccess>}
         />
 
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </LibraryProvider>
+    </AuthProvider></LibraryProvider>
   )
 }

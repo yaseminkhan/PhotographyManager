@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Lock, Plus, Info } from 'lucide-react'
 import Layout from '../components/Layout'
+import { useAuth } from '../data/auth'
 import { useLibrary } from '../data/library'
 import type { Collection } from '../data/library'
 import './Collections.css'
@@ -10,7 +11,7 @@ import './Collections.css'
 const SLIDESHOW_INTERVAL = 10000
 
 // Individual collection card
-function CollectionCard({ collection }: { collection: Collection }) {
+function CollectionCard({ collection, preview }: { collection: Collection; preview: boolean }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [imageVisible, setImageVisible] = useState(true)
 
@@ -40,7 +41,7 @@ function CollectionCard({ collection }: { collection: Collection }) {
 
   return (
     <Link
-      to={`/collections/${collection.id}`}
+      to={`/collections/${collection.id}${preview ? '/preview' : ''}`}
       className={`collection-photo-card ${
         collection.isPrivate ? 'private' : ''
       }`}
@@ -89,6 +90,7 @@ function CollectionCard({ collection }: { collection: Collection }) {
 export default function Collections() {
   const navigate = useNavigate()
   const { collections, addCollection } = useLibrary()
+  const { isAuthenticated } = useAuth()
 
   const [showForm, setShowForm] = useState(false)
   const [newName, setNewName] = useState('')
@@ -96,7 +98,8 @@ export default function Collections() {
   const [isPreview, setIsPreview] = useState(false)
 
   // Only show public collections in preview mode
-  const visibleCollections = isPreview
+  const preview = isPreview || !isAuthenticated
+  const visibleCollections = preview
     ? collections.filter((collection) => !collection.isPrivate)
     : collections
 
@@ -134,7 +137,7 @@ export default function Collections() {
             All Collections
           </h1>
 
-          <button
+          {isAuthenticated && <button
             type="button"
             className={`collections-preview-button ${
               isPreview ? 'active' : ''
@@ -142,7 +145,7 @@ export default function Collections() {
             onClick={() => setIsPreview((previous) => !previous)}
           >
             {isPreview ? 'EXIT PREVIEW' : 'PREVIEW'}
-          </button>
+          </button>}
 
         </header>
 
@@ -153,11 +156,12 @@ export default function Collections() {
             <CollectionCard
               key={collection.id}
               collection={collection}
+              preview={preview}
             />
           ))}
 
           {/* Add collection - hidden in preview mode */}
-          {!isPreview && (
+          {!preview && (
             <button
               type="button"
               className="collection-photo-add"
@@ -177,7 +181,7 @@ export default function Collections() {
         </div>
 
         {/* Empty preview state */}
-        {isPreview && visibleCollections.length === 0 && (
+        {preview && visibleCollections.length === 0 && (
           <div className="collections-preview-empty">
             <p>No public collections to display.</p>
           </div>
@@ -257,10 +261,9 @@ export default function Collections() {
                         <h3>About private collections</h3>
 
                         <p>
-                          Private collections can only be viewed by
-                          people who have access to the collection
-                          link. They will not appear in the general
-                          collections view.
+                          Private collections are only visible when
+                          signed in as the photographer. They will not
+                          appear in the public collections view.
                         </p>
                       </div>
                     </div>
