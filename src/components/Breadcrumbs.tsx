@@ -120,7 +120,7 @@ export default function Breadcrumbs() {
 
     if (segments[1] === 'history') {
       breadcrumbs.push({
-        label: 'Purchase History',
+        label: 'Sales History',
       })
     }
 
