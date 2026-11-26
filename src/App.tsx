@@ -1,7 +1,17 @@
 import type { ReactNode } from 'react'
-import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
+import {
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from 'react-router'
+
 import { LibraryProvider, useLibrary } from './data/library'
 import { AuthProvider, useAuth } from './data/auth'
+import { isValidShareToken } from './data/sharing'
 
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -34,24 +44,59 @@ function NotFound() {
   )
 }
 
-function RequirePhotographer({ children }: { children: ReactNode }) {
+function RequirePhotographer({
+  children,
+}: {
+  children: ReactNode
+}) {
   const { isAuthenticated } = useAuth()
   const location = useLocation()
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          from:
+            location.pathname +
+            location.search +
+            location.hash,
+        }}
+      />
+    )
   }
 
   return children
 }
 
-function CollectionPreviewAccess({ children }: { children: ReactNode }) {
+function CollectionPreviewAccess({
+  children,
+}: {
+  children: ReactNode
+}) {
   const { collectionId = '' } = useParams()
   const { getCollection } = useLibrary()
   const { isAuthenticated } = useAuth()
+  const [searchParams] = useSearchParams()
 
-  if (getCollection(collectionId)?.isPrivate && !isAuthenticated) {
-    return <RequirePhotographer>{children}</RequirePhotographer>
+  const collection = getCollection(collectionId)
+
+  const hasSharedAccess = isValidShareToken(
+    collectionId,
+    searchParams.get('share')
+  )
+
+  if (
+    collection?.isPrivate &&
+    !isAuthenticated &&
+    !hasSharedAccess
+  ) {
+    return (
+      <RequirePhotographer>
+        {children}
+      </RequirePhotographer>
+    )
   }
 
   return children
@@ -59,46 +104,97 @@ function CollectionPreviewAccess({ children }: { children: ReactNode }) {
 
 export default function App() {
   return (
-    <LibraryProvider><AuthProvider>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/purchasing" element={<RequirePhotographer><PurchasingPage /></RequirePhotographer>} />
-        <Route path="/purchasing/preview" element={<PurchasingPreviewPage />} />
-        <Route path="/purchasing/history" element={<RequirePhotographer><PurchaseHistoryPage /></RequirePhotographer>} />
+    <LibraryProvider>
+      <AuthProvider>
+        <Routes>
 
-        {/* Collections page */}
-        <Route path="/collections" element={<Collections />} />
+          <Route path="/" element={<Home />} />
 
-        {/* Existing collection routes */}
-        <Route
-          path="/collections/:collectionId"
-          element={<RequirePhotographer><CollectionPage /></RequirePhotographer>}
-        />
+          <Route path="/about" element={<About />} />
 
-        <Route
-          path="/collections/:collectionId/images/:imageId"
-          element={<RequirePhotographer><ImageEditPage /></RequirePhotographer>}
-        />
+          <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/collections/:collectionId/upload"
-          element={<RequirePhotographer><UploadImagesPage /></RequirePhotographer>}
-        />
+          <Route
+            path="/purchasing"
+            element={
+              <RequirePhotographer>
+                <PurchasingPage />
+              </RequirePhotographer>
+            }
+          />
 
-        <Route
-          path="/collections/:collectionId/preview"
-          element={<CollectionPreviewAccess><CollectionPreviewPage /></CollectionPreviewAccess>}
-        />
+          <Route
+            path="/purchasing/preview"
+            element={<PurchasingPreviewPage />}
+          />
 
-        <Route
-          path="/collections/:collectionId/preview/images/:imageId"
-          element={<CollectionPreviewAccess><ImagePreviewPage /></CollectionPreviewAccess>}
-        />
+          <Route
+            path="/purchasing/history"
+            element={
+              <RequirePhotographer>
+                <PurchaseHistoryPage />
+              </RequirePhotographer>
+            }
+          />
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </AuthProvider></LibraryProvider>
+          {/* Collections page */}
+          <Route
+            path="/collections"
+            element={<Collections />}
+          />
+
+          {/* Collection editing */}
+          <Route
+            path="/collections/:collectionId"
+            element={
+              <RequirePhotographer>
+                <CollectionPage />
+              </RequirePhotographer>
+            }
+          />
+
+          <Route
+            path="/collections/:collectionId/images/:imageId"
+            element={
+              <RequirePhotographer>
+                <ImageEditPage />
+              </RequirePhotographer>
+            }
+          />
+
+          <Route
+            path="/collections/:collectionId/upload"
+            element={
+              <RequirePhotographer>
+                <UploadImagesPage />
+              </RequirePhotographer>
+            }
+          />
+
+          {/* Collection preview */}
+          <Route
+            path="/collections/:collectionId/preview"
+            element={
+              <CollectionPreviewAccess>
+                <CollectionPreviewPage />
+              </CollectionPreviewAccess>
+            }
+          />
+
+          {/* Individual image preview */}
+          <Route
+            path="/collections/:collectionId/preview/images/:imageId"
+            element={
+              <CollectionPreviewAccess>
+                <ImagePreviewPage />
+              </CollectionPreviewAccess>
+            }
+          />
+
+          <Route path="*" element={<NotFound />} />
+
+        </Routes>
+      </AuthProvider>
+    </LibraryProvider>
   )
 }

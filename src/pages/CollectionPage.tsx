@@ -1,5 +1,15 @@
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { ArrowLeft, Info, AlertTriangle } from 'lucide-react'
+import {
+  ArrowLeft,
+  Info,
+  AlertTriangle,
+  Plus,
+  Share2,
+  Copy,
+  Check,
+  Lock,
+  Globe,
+} from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Dialog from '../components/Dialog'
 import EditableText from '../components/EditableText'
@@ -7,6 +17,7 @@ import Layout from '../components/Layout'
 import Thumbnail from '../components/Thumbnail'
 import { useLibrary, type Collection, type LibraryImage } from '../data/library'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
+import { createShareLink } from '../data/sharing'
 import './CollectionPage.css'
 
 type Draft = Pick<Collection, 'name' | 'info' | 'isPrivate' | 'images'>
@@ -42,6 +53,12 @@ function CollectionEditor({ collection }: { collection: Collection }) {
   // null = no popup, true = switching to private, false = switching to public
   const [pendingPrivacy, setPendingPrivacy] = useState<boolean | null>(null)
 
+  // Collection sharing
+  const [showShareDialog, setShowShareDialog] = useState(false)
+  const [shareLink, setShareLink] = useState('')
+  const [linkCopied, setLinkCopied] = useState(false)
+  const [copyError, setCopyError] = useState(false)
+
   const dirty = !isSameDraft(draft, toDraft(collection))
 
   const { saveChanges, status, requestNavigate, dialog } = useUnsavedChanges(
@@ -49,6 +66,31 @@ function CollectionEditor({ collection }: { collection: Collection }) {
     () => updateCollection(collection.id, draft),
     'collection',
   )
+
+  function openShareDialog() {
+    setShareLink(createShareLink(collection.id))
+    setLinkCopied(false)
+    setCopyError(false)
+    setShowShareDialog(true)
+  }
+
+  function closeShareDialog() {
+    setShowShareDialog(false)
+    setLinkCopied(false)
+    setCopyError(false)
+  }
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(shareLink)
+
+      setLinkCopied(true)
+      setCopyError(false)
+    } catch {
+      setLinkCopied(false)
+      setCopyError(true)
+    }
+  }
 
   function moveImage(imageId: string, toIndex: number) {
     setDraft((d) => {
@@ -188,8 +230,17 @@ function CollectionEditor({ collection }: { collection: Collection }) {
 
           </div>
 
-          {/* Privacy toggle */}
+          {/* Sharing and privacy controls */}
           <div className="collection-edit-privacy">
+
+            <button
+              type="button"
+              className="btn btn-secondary collection-share-button"
+              onClick={openShareDialog}
+            >
+              <Share2 size={15} aria-hidden="true" />
+              <span>Share collection</span>
+            </button>
 
             <label className="toggle">
               <span>Private</span>
@@ -258,7 +309,7 @@ function CollectionEditor({ collection }: { collection: Collection }) {
 
       <p className="drag-hint muted">
         {draft.images.length === 0
-          ? 'No images yet. Click + to add some.'
+          ? 'No images yet. Click Add Photos to get started.'
           : 'Drag an image onto another to move it there (or focus one and press Alt + arrow keys)'}
       </p>
 
@@ -328,7 +379,7 @@ function CollectionEditor({ collection }: { collection: Collection }) {
           </li>
         ))}
 
-        {/* Add images tile */}
+        {/* Add photos tile */}
         <li
           className={
             overId === 'add'
@@ -348,15 +399,134 @@ function CollectionEditor({ collection }: { collection: Collection }) {
         >
           <Link
             to={`/collections/${collection.id}/upload`}
-            className="thumb add-tile"
-            title="Add images"
-            aria-label="Add images"
+            className="thumb add-tile collection-add-photos"
+            title="Add photos to collection"
+            aria-label="Add photos to collection"
           >
-            +
+            <Plus
+              size={42}
+              strokeWidth={1}
+              aria-hidden="true"
+            />
+
+            <span className="collection-add-photos-label">
+              UPLOAD IMAGES
+            </span>
           </Link>
         </li>
 
       </ul>
+
+      {/* ========================================
+          SHARE COLLECTION DIALOG
+      ======================================== */}
+
+      <Dialog
+        open={showShareDialog}
+        title="Share Collection"
+        onClose={closeShareDialog}
+        actions={
+          <>
+            <button
+              type="button"
+              className="collection-dialog-cancel"
+              onClick={closeShareDialog}
+            >
+              CLOSE
+            </button>
+
+            <button
+              type="button"
+              className="collection-dialog-confirm collection-copy-button"
+              onClick={copyShareLink}
+            >
+              {linkCopied ? (
+                <Check size={16} aria-hidden="true" />
+              ) : (
+                <Copy size={16} aria-hidden="true" />
+              )}
+
+              {linkCopied ? 'COPIED!' : 'COPY LINK'}
+            </button>
+          </>
+        }
+      >
+        <div className="collection-confirmation-content">
+
+          <h2 className="collection-share-name">
+            {collection.name}
+          </h2>
+
+          <div className="collection-confirmation-info">
+
+            {collection.isPrivate ? (
+              <Lock
+                size={20}
+                strokeWidth={1.5}
+                className="collection-confirmation-icon"
+                aria-hidden="true"
+              />
+            ) : (
+              <Globe
+                size={20}
+                strokeWidth={1.5}
+                className="collection-confirmation-icon"
+                aria-hidden="true"
+              />
+            )}
+
+            <div>
+              <h3>
+                {collection.isPrivate
+                  ? 'Private collection'
+                  : 'Public collection'}
+              </h3>
+
+              <p>
+                {collection.isPrivate
+                  ? 'Anyone with this link can view the collection. It will remain hidden from the general collections page.'
+                  : 'Anyone can view this collection. Share this link to give someone direct access.'}
+              </p>
+            </div>
+
+          </div>
+
+          <div className="collection-share-field">
+
+            <label htmlFor="collection-share-link">
+              COLLECTION LINK
+            </label>
+
+            <input
+              id="collection-share-link"
+              type="text"
+              value={shareLink}
+              readOnly
+              onFocus={(e) => e.target.select()}
+              onClick={(e) => e.currentTarget.select()}
+            />
+
+          </div>
+
+          <div
+            className="collection-share-feedback"
+            role="status"
+          >
+            {linkCopied && 'Link copied to clipboard.'}
+
+            {copyError &&
+              'Unable to copy automatically. Select and copy the link above.'}
+          </div>
+
+          {dirty && (
+            <p className="collection-confirmation-note">
+              Unsaved changes will not appear in the shared
+              collection until you save them.
+            </p>
+          )}
+
+        </div>
+      </Dialog>
 
       {/* ========================================
           PRIVACY CONFIRMATION DIALOG
@@ -416,7 +586,7 @@ function CollectionEditor({ collection }: { collection: Collection }) {
 
               <p>
                 {pendingPrivacy
-                  ? 'Private collections can only be viewed by people who have access to the collection link. They will not appear in the general collections view.'
+                  ? 'Private collections are hidden from the general collections view. You can give visitors access by using Share collection to copy and send a private link.'
                   : 'Public collections appear in the general collections view and can be viewed by visitors.'}
               </p>
             </div>

@@ -174,14 +174,20 @@ function ImageEditor({
       {/* ========================================
           COLLECTION TITLE
       ======================================== */}
-
-      <header className="image-preview-header">
-
-        <h1 className="page-title">
-          {collection.name}
-        </h1>
-
-      </header>
+        <header className="image-preview-header">
+          <h1 className="page-title">
+            {collection.name}
+          </h1>
+          <div
+            className="image-position-counter"
+            role="status"
+            aria-label={`Photo ${index + 1} of ${images.length}`}
+          >
+            {String(index + 1).padStart(2, '0')}
+            {' / '}
+            {String(images.length).padStart(2, '0')}
+          </div>
+        </header>
 
       {/* ========================================
           IMAGE VIEWER
@@ -220,6 +226,20 @@ function ImageEditor({
           ▶
         </button>
 
+      </div>
+
+      {/* ========================================
+          CURRENT IMAGE POSITION
+      ======================================== */}
+
+      <div
+        className="image-position-counter"
+        role="status"
+        aria-label={`Photo ${index + 1} of ${images.length}`}
+      >
+        {String(index + 1).padStart(2, '0')}
+        {' / '}
+        {String(images.length).padStart(2, '0')}
       </div>
 
       {/* ========================================

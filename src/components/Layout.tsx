@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { NavLink, Link, useLocation } from 'react-router'
 import { House, Images, ShoppingBag, LogIn, LogOut } from 'lucide-react'
 import { useAuth } from '../data/auth'
+import Breadcrumbs from './Breadcrumbs'
 import './Layout.css'
 
 const links = [
@@ -44,29 +45,55 @@ export default function Layout({ children }: { children: ReactNode }) {
                   `site-sidebar-link${isActive ? ' site-sidebar-link-active' : ''}`
                 }
               >
-                <Icon className="site-sidebar-icon" size={20} strokeWidth={1.5} />
-                <span className="site-sidebar-label">{link.label}</span>
+                <Icon
+                  className="site-sidebar-icon"
+                  size={20}
+                  strokeWidth={1.5}
+                />
+                <span className="site-sidebar-label">
+                  {link.label}
+                </span>
               </NavLink>
             )
           })}
         </nav>
 
-        {/* Logout */}
+        {/* Login / Logout */}
         <Link
           to={isAuthenticated ? '/' : '/login'}
           onClick={isAuthenticated ? logout : undefined}
           className="site-sidebar-logout"
           title={isAuthenticated ? 'LOGOUT' : 'LOGIN'}
         >
-          {isAuthenticated ? <LogOut className="site-sidebar-icon" size={20} strokeWidth={1.5} /> : <LogIn className="site-sidebar-icon" size={20} strokeWidth={1.5} />}
-          <span className="site-sidebar-label">{isAuthenticated ? 'LOGOUT' : 'LOGIN'}</span>
+          {isAuthenticated ? (
+            <LogOut
+              className="site-sidebar-icon"
+              size={20}
+              strokeWidth={1.5}
+            />
+          ) : (
+            <LogIn
+              className="site-sidebar-icon"
+              size={20}
+              strokeWidth={1.5}
+            />
+          )}
+
+          <span className="site-sidebar-label">
+            {isAuthenticated ? 'LOGOUT' : 'LOGIN'}
+          </span>
         </Link>
 
       </aside>
 
       {/* Page content */}
       <main className="site-main">
+
+        {/* Breadcrumb navigation */}
+        <Breadcrumbs />
+
         {children}
+
       </main>
 
     </div>

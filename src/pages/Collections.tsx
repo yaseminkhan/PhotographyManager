@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Lock, Plus, Info } from 'lucide-react'
+import { Lock, Globe, Plus, Info } from 'lucide-react'
 import Layout from '../components/Layout'
 import { useAuth } from '../data/auth'
 import { useLibrary } from '../data/library'
@@ -62,18 +62,46 @@ function CollectionCard({ collection, preview }: { collection: Collection; previ
           </div>
         )}
 
-        {collection.isPrivate && (
-          <div className="collection-photo-private-badge">
-            <Lock size={13} strokeWidth={1.5} />
-            <span>PRIVATE</span>
-          </div>
-        )}
-
       </div>
 
       <div className="collection-photo-details">
 
-        <h2>{collection.name}</h2>
+        {/* Collection name and privacy status */}
+        <div className="collection-photo-title-row">
+
+          <h2>{collection.name}</h2>
+
+          {!preview && (
+            <div
+              className={`collection-visibility-badge ${
+                collection.isPrivate
+                  ? 'collection-visibility-private'
+                  : 'collection-visibility-public'
+              }`}
+            >
+              {collection.isPrivate ? (
+                <>
+                  <Lock
+                    size={16}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                  <span>PRIVATE</span>
+                </>
+              ) : (
+                <>
+                  <Globe
+                    size={16}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span>PUBLIC</span>
+                </>
+              )}
+            </div>
+          )}
+
+        </div>
 
         <span className="collection-photo-count">
           {collection.images.length}{' '}

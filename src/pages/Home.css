@@ -67,39 +67,51 @@
 }
 
 /* ========================================
-   VIEW COLLECTION LINK
+   VIEW COLLECTION BUTTON
 ======================================== */
 
 .home-page .home-view-collection {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
 
-  gap: 10px;
   flex-shrink: 0;
 
   margin-bottom: 5px;
+  padding: 10px 18px;
+
+  border: 1px solid var(--color-text-muted);
+  border-radius: 2px;
+  background-color: transparent;
 
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 1.3px;
 
-  color: var(--color-text-muted);
+  color: var(--color-text);
   text-decoration: none;
 
   white-space: nowrap;
+  cursor: pointer;
 
-  transition: color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .home-page .home-view-collection:hover {
-  color: var(--color-accent);
+  background-color: var(--color-sidebar);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+
+  text-decoration: none;
 }
 
-.home-view-collection span {
-  font-size: 17px;
-  line-height: 1;
+.home-page .home-view-collection:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 /* ========================================

@@ -112,15 +112,16 @@
 }
 
 /* ========================================
-   PRIVACY CONTROLS
+   PRIVACY AND SHARING CONTROLS
 ======================================== */
 
 .collection-edit-privacy {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
 
-  gap: 10px;
+  gap: 22px;
   width: 100%;
 }
 
@@ -131,6 +132,27 @@
 
   gap: 10px;
   margin: 0;
+
+  flex-shrink: 0;
+}
+
+.collection-edit-page .collection-share-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+  padding: 8px 12px;
+  margin: 0;
+
+  font-family: var(--font-body);
+  font-size: 12px;
+
+  white-space: nowrap;
+}
+
+.collection-share-button svg {
+  flex-shrink: 0;
 }
 
 /* ========================================
@@ -155,6 +177,62 @@
 
 .collection-preview-header {
   margin-bottom: 30px;
+}
+
+/* ========================================
+   ADD PHOTOS TILE
+======================================== */
+
+.collection-edit-page .thumb.add-tile.collection-add-photos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 18px;
+
+  background-color: #faf9f6;
+  border: 1px dashed var(--color-border);
+  color: var(--color-accent);
+
+  box-sizing: border-box;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.collection-edit-page .thumb.add-tile.collection-add-photos:hover {
+  background-color: var(--color-sidebar);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.collection-add-photos svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.collection-add-photos-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 1.5px;
+
+  color: inherit;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.collection-edit-page .collection-add-photos:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 /* ========================================
@@ -239,17 +317,91 @@
 }
 
 /* ========================================
+   SHARE COLLECTION DIALOG
+======================================== */
+
+.collection-share-name {
+  margin: 0;
+
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 400;
+
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.collection-share-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.collection-share-field label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+
+  color: var(--color-text-muted);
+}
+
+.collection-share-field input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+
+  box-sizing: border-box;
+
+  background: #faf9f6;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+
+  font-family: var(--font-body);
+  font-size: 13px;
+
+  color: var(--color-text);
+}
+
+.collection-share-field input:focus {
+  outline: 1px solid var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.collection-share-feedback {
+  min-height: 18px;
+  margin-top: -8px;
+
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+
+  color: var(--color-text-muted);
+}
+
+.collection-copy-button {
+  gap: 8px;
+}
+
+.collection-copy-button svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
    CONFIRMATION BUTTONS
 ======================================== */
 
-/* Make buttons fill the entire dialog footer */
 .collection-edit-page .dialog-actions {
   display: flex;
   width: 100%;
   gap: 12px;
 }
 
-/* Both buttons take equal space */
 .collection-dialog-cancel,
 .collection-dialog-confirm {
   display: flex;
@@ -300,7 +452,6 @@
 }
 
 /* Delete confirmation popup button ONLY */
-/* Red CONFIRM button in deletion popup */
 .collection-dialog-confirm.collection-dialog-danger {
   background-color: #c0392b;
   border-color: #c0392b;
@@ -359,7 +510,10 @@
   }
 
   .collection-edit-privacy {
-    align-items: flex-start;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
   }
 
   .collection-edit-privacy .toggle {
@@ -369,6 +523,20 @@
   .collection-edit-header {
     flex-direction: column;
     gap: 20px;
+  }
+
+  .collection-edit-page .thumb.add-tile.collection-add-photos {
+    gap: 12px;
+  }
+
+  .collection-add-photos svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .collection-add-photos-label {
+    font-size: 10px;
+    letter-spacing: 1px;
   }
 
   .collection-confirmation-info {

@@ -1,14 +1,27 @@
 import { useEffect } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router'
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router'
 import Layout from '../components/Layout'
 import { useAuth } from '../data/auth'
 import ViewerImage from '../components/ViewerImage'
 import { useLibrary } from '../data/library'
+import { withShareToken } from '../data/sharing'
 import './ImagePages.css'
 
-const imagePath = (collectionId: string, imageId: string) =>
-  `/collections/${collectionId}/preview/images/${imageId}`
+const imagePath = (
+  collectionId: string,
+  imageId: string,
+  shareToken: string | null
+) =>
+  withShareToken(
+    `/collections/${collectionId}/preview/images/${imageId}`,
+    shareToken
+  )
 
 function formatFileSize(bytes?: number) {
   if (bytes === undefined) return 'Unavailable'
@@ -21,6 +34,10 @@ export default function ImagePreviewPage() {
   const navigate = useNavigate()
   const { getCollection } = useLibrary()
   const { isAuthenticated } = useAuth()
+  const [searchParams] = useSearchParams()
+
+  // Preserve shared access when navigating between images.
+  const shareToken = searchParams.get('share')
 
   const collection = getCollection(collectionId)
   const images = collection?.images ?? []
@@ -36,18 +53,22 @@ export default function ImagePreviewPage() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'ArrowLeft' && prev) {
-        navigate(imagePath(collectionId, prev.id))
+        navigate(
+          imagePath(collectionId, prev.id, shareToken)
+        )
       }
 
       if (e.key === 'ArrowRight' && next) {
-        navigate(imagePath(collectionId, next.id))
+        navigate(
+          imagePath(collectionId, next.id, shareToken)
+        )
       }
     }
 
     window.addEventListener('keydown', onKey)
 
     return () => window.removeEventListener('keydown', onKey)
-  }, [prev, next, collectionId, navigate])
+  }, [prev, next, collectionId, navigate, shareToken])
 
   if (!collection || !image) {
     return (
@@ -68,27 +89,44 @@ export default function ImagePreviewPage() {
         <div className="image-preview-top-nav">
 
           <Link
-            to={`/collections/${collection.id}/preview`}
+            to={withShareToken(
+              `/collections/${collection.id}/preview`,
+              shareToken
+            )}
             className="image-page-back"
           >
             <ArrowLeft size={18} aria-hidden="true" />
             <span>BACK TO COLLECTION</span>
           </Link>
 
-          {isAuthenticated && <Link
-            to={`/collections/${collection.id}/images/${image.id}`}
-            className="btn btn-secondary image-preview-exit"
-          >
-            Exit preview
-          </Link>}
+          {isAuthenticated && (
+            <Link
+              to={`/collections/${collection.id}/images/${image.id}`}
+              className="btn btn-secondary image-preview-exit"
+            >
+              Exit preview
+            </Link>
+          )}
 
         </div>
 
-        {/* Collection title */}
+        {/* Collection title and image position */}
         <header className="image-preview-header">
+
           <h1 className="page-title">
             {collection.name}
           </h1>
+
+          <div
+            className="image-position-counter"
+            role="status"
+            aria-label={`Photo ${index + 1} of ${images.length}`}
+          >
+            {String(index + 1).padStart(2, '0')}
+            {' / '}
+            {String(images.length).padStart(2, '0')}
+          </div>
+
         </header>
 
         {/* Image viewer */}
@@ -100,7 +138,10 @@ export default function ImagePreviewPage() {
             aria-label="Previous image"
             disabled={!prev}
             onClick={() =>
-              prev && navigate(imagePath(collectionId, prev.id))
+              prev &&
+              navigate(
+                imagePath(collectionId, prev.id, shareToken)
+              )
             }
           >
             ◀
@@ -117,7 +158,10 @@ export default function ImagePreviewPage() {
             aria-label="Next image"
             disabled={!next}
             onClick={() =>
-              next && navigate(imagePath(collectionId, next.id))
+              next &&
+              navigate(
+                imagePath(collectionId, next.id, shareToken)
+              )
             }
           >
             ▶

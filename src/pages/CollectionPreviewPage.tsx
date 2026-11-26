@@ -1,16 +1,20 @@
 import type { CSSProperties } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import Layout from '../components/Layout'
 import { useAuth } from '../data/auth'
 import Thumbnail from '../components/Thumbnail'
 import { useLibrary } from '../data/library'
+import { withShareToken } from '../data/sharing'
 import './CollectionPage.css'
 
 export default function CollectionPreviewPage() {
   const { collectionId = '' } = useParams()
   const { getCollection } = useLibrary()
   const { isAuthenticated } = useAuth()
+  const [searchParams] = useSearchParams()
+
+  const shareToken = searchParams.get('share')
 
   const collection = getCollection(collectionId)
 
@@ -39,26 +43,33 @@ export default function CollectionPreviewPage() {
             <span>BACK TO ALL COLLECTIONS</span>
           </Link>
 
-          {isAuthenticated && <Link
-            to={`/collections/${collection.id}`}
-            className="btn btn-secondary"
-          >
-            Exit preview
-          </Link>}
+          {isAuthenticated && (
+            <Link
+              to={`/collections/${collection.id}`}
+              className="btn btn-secondary"
+            >
+              Exit preview
+            </Link>
+          )}
         </div>
 
         {/* Collection information */}
         <header className="page-header collection-preview-header">
           <div>
-            <h1 className="page-title">{collection.name}</h1>
+            <h1 className="page-title">
+              {collection.name}
+            </h1>
 
             {collection.info && (
-              <p className="muted">{collection.info}</p>
+              <p className="muted">
+                {collection.info}
+              </p>
             )}
 
-            {collection.isPrivate && (
+            {collection.isPrivate && isAuthenticated && (
               <p className="notice">
-                Private: visitors cannot see this collection.
+                Private: hidden from the public collections page.
+                Visitors can access this collection using its shared link.
               </p>
             )}
           </div>
@@ -75,7 +86,10 @@ export default function CollectionPreviewPage() {
             >
               <Thumbnail
                 image={image}
-                to={`/collections/${collection.id}/preview/images/${image.id}`}
+                to={withShareToken(
+                  `/collections/${collection.id}/preview/images/${image.id}`,
+                  shareToken
+                )}
                 label={image.title}
               />
             </li>

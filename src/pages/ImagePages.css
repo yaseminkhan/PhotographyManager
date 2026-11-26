@@ -82,14 +82,16 @@
 .image-preview-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
 
   width: 100%;
   max-width: 1250px;
 
   margin: 0 auto 25px;
+  gap: 20px;
 
-  /* Position title between navigation arrow and image */
   padding-left: 65px;
+  padding-right: 65px;
 
   box-sizing: border-box;
 }
@@ -104,6 +106,34 @@
 
   margin: 0;
   padding: 0;
+
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   IMAGE POSITION COUNTER
+======================================== */
+
+.image-position-counter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  flex-shrink: 0;
+  margin: 0;
+
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 1.5px;
+  font-variant-numeric: tabular-nums;
+
+  color: var(--color-accent);
+
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* ========================================
@@ -238,6 +268,7 @@
 @media (max-width: 800px) {
   .image-preview-header {
     padding-left: 35px;
+    padding-right: 35px;
   }
 
   .image-preview-header .page-title {
@@ -273,11 +304,18 @@
 
   .image-preview-header {
     padding-left: 15px;
+    padding-right: 15px;
     margin-bottom: 20px;
+    gap: 12px;
   }
 
   .image-preview-header .page-title {
     font-size: 28px;
+  }
+
+  .image-position-counter {
+    font-size: 12px;
+    letter-spacing: 1px;
   }
 
   .viewer-centered {

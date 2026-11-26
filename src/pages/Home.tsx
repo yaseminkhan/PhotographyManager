@@ -147,7 +147,6 @@ export default function Home() {
                   className="home-view-collection"
                 >
                   VIEW COLLECTION
-                  <span aria-hidden="true">↗</span>
                 </Link>
               </div>
 
