@@ -553,11 +553,11 @@
   text-align: right;
 }
 
-/* Align checkbox with left edge of price input */
-.image-edit-sale-controls .checkbox {
+/* Switch spans the price input's width: label on the left, switch on the right */
+.image-edit-sale-controls .toggle {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
 
   width: 180px;
   box-sizing: border-box;
@@ -569,7 +569,7 @@
   text-align: left;
 }
 
-/* Price input matches checkbox width */
+/* Price input matches the switch's width */
 .image-edit-sale-controls .price-input {
   width: 180px;
   box-sizing: border-box;
@@ -624,8 +624,8 @@
     text-align: left;
   }
 
-  .image-edit-sale-controls .checkbox {
-    justify-content: flex-start;
+  .image-edit-sale-controls .toggle {
+    justify-content: space-between;
   }
 
   .image-edit-sale-controls .field-hint,

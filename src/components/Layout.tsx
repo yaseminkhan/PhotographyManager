@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react'
 import { NavLink, Link, useLocation } from 'react-router'
-import { House, Images, ShoppingBag, LogIn, LogOut } from 'lucide-react'
+import { House, Images, ShoppingBag, Receipt, LogIn, LogOut } from 'lucide-react'
 import { useAuth } from '../data/auth'
 import Breadcrumbs from './Breadcrumbs'
+import DeletedToast from './DeletedToast'
 import './Layout.css'
 
 const links = [
   { to: '/', label: 'HOME', icon: House },
   { to: '/collections', label: 'COLLECTIONS', icon: Images },
   { to: '/purchasing', label: 'IMAGES FOR PURCHASE', icon: ShoppingBag },
+  { to: '/purchasing/history', label: 'SALES HISTORY', icon: Receipt, photographerOnly: true },
 ]
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -32,8 +34,12 @@ export default function Layout({ children }: { children: ReactNode }) {
 
         {/* Navigation */}
         <nav className="site-sidebar-navigation" aria-label="Main navigation">
-          {links.map((link) => {
+          {links.filter((link) => isAuthenticated || !link.photographerOnly).map((link) => {
             const Icon = link.icon
+
+            // Sales History has its own link, so it doesn't also highlight Images for Purchase
+            const inSalesHistory =
+              link.to === '/purchasing' && location.pathname.startsWith('/purchasing/history')
 
             return (
               <NavLink
@@ -42,7 +48,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 end={link.to === '/'}
                 title={link.label}
                 className={({ isActive }) =>
-                  `site-sidebar-link${isActive ? ' site-sidebar-link-active' : ''}`
+                  `site-sidebar-link${isActive && !inSalesHistory ? ' site-sidebar-link-active' : ''}`
                 }
               >
                 <Icon
@@ -95,6 +101,8 @@ export default function Layout({ children }: { children: ReactNode }) {
         {children}
 
       </main>
+
+      <DeletedToast />
 
     </div>
   )

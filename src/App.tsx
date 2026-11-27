@@ -112,7 +112,9 @@ export default function App() {
 
           <Route path="/about" element={<About />} />
 
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<Login key="login" />} />
+
+          <Route path="/forgot-password" element={<Login key="forgot" mode="forgot" />} />
 
           <Route
             path="/purchasing"

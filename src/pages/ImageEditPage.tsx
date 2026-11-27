@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import EditableText from '../components/EditableText'
 import Layout from '../components/Layout'
+import Switch from '../components/Switch'
 import ViewerImage from '../components/ViewerImage'
 import { useLibrary, type Collection, type LibraryImage } from '../data/library'
 import { CURRENCY } from '../data/currency'
@@ -298,19 +299,14 @@ function ImageEditor({
         {/* Right: sale controls */}
         <div className="sale-controls image-edit-sale-controls">
 
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={draft.forSale}
-              onChange={(e) =>
-                setDraft((d) => ({
-                  ...d,
-                  forSale: e.target.checked,
-                }))
-              }
-            />
+          <Switch
+            checked={draft.forSale}
+            onChange={(forSale) =>
+              setDraft((d) => ({ ...d, forSale }))
+            }
+          >
             For sale
-          </label>
+          </Switch>
 
           <div
             className={`price-input${

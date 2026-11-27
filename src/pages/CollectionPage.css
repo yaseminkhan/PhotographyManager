@@ -466,10 +466,49 @@
 }
 
 /* ========================================
+   DELETE COLLECTION (bottom of the page)
+======================================== */
+
+.collection-danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-top: 56px;
+  padding: 20px 24px;
+
+  border: 1px solid #e6c4c0;
+  background: #fdf6f5;
+}
+
+.collection-danger-zone h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--error);
+}
+
+.collection-danger-zone p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.collection-danger-zone .btn {
+  flex-shrink: 0;
+}
+
+/* ========================================
    RESPONSIVE DESIGN
 ======================================== */
 
 @media (max-width: 800px) {
+  .collection-danger-zone {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .collection-edit-top-nav {
     flex-wrap: wrap;
   }

@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -353,7 +354,18 @@ type LibraryContextValue = {
     changes: Partial<Omit<Collection, 'id'>>
   ) => void
 
+  // Hides the collection at once but only erases it after UNDO_MS,
+  // so the "Collection deleted" message can offer Undo.
   deleteCollection: (collectionId: string) => void
+
+  // The collection deleted in the last UNDO_MS, or null.
+  recentlyDeleted: Collection | null
+
+  // Puts the recently deleted collection back where it was.
+  undoDeleteCollection: () => void
+
+  // Erases the recently deleted collection now and hides the message.
+  dismissDeleted: () => void
 
   updateImage: (
     collectionId: string,
@@ -366,6 +378,15 @@ type LibraryContextValue = {
 }
 
 const LibraryContext = createContext<LibraryContextValue | null>(null)
+
+// How long a deleted collection can still be restored
+export const UNDO_MS = 10000
+
+type PendingDeletion = {
+  collection: Collection
+  index: number // where to put it back on undo
+  timer: number
+}
 
 // ========================================
 // LIBRARY PROVIDER
@@ -579,16 +600,71 @@ export function LibraryProvider({
   // DELETE COLLECTION
   // ========================================
 
+  // Latest list, so deleting can remember where the collection was
+  const collectionsRef = useRef(collections)
+  useEffect(() => {
+    collectionsRef.current = collections
+  }, [collections])
+
+  const pendingDeletion = useRef<PendingDeletion | null>(null)
+  const [recentlyDeleted, setRecentlyDeleted] = useState<Collection | null>(null)
+
+  // Erases the pending collection from the database for good.
+  const commitDeletion = useCallback(() => {
+    const pending = pendingDeletion.current
+    if (!pending) return
+
+    window.clearTimeout(pending.timer)
+    pendingDeletion.current = null
+    setRecentlyDeleted(null)
+
+    save(() => removeCollection(pending.collection.id))
+  }, [])
+
   const deleteCollection = useCallback(
     (collectionId: string) => {
+      const index = collectionsRef.current.findIndex((c) => c.id === collectionId)
+      if (index === -1) return
+
+      // Only one deletion can be undone at a time
+      commitDeletion()
+
+      const collection = collectionsRef.current[index]
+      pendingDeletion.current = {
+        collection,
+        index,
+        timer: window.setTimeout(commitDeletion, UNDO_MS),
+      }
+      setRecentlyDeleted(collection)
+
       setCollections((prev) =>
         prev.filter((c) => c.id !== collectionId)
       )
-
-      save(() => removeCollection(collectionId))
     },
-    []
+    [commitDeletion]
   )
+
+  const undoDeleteCollection = useCallback(() => {
+    const pending = pendingDeletion.current
+    if (!pending) return
+
+    window.clearTimeout(pending.timer)
+    pendingDeletion.current = null
+    setRecentlyDeleted(null)
+
+    // Nothing was erased yet, so putting it back in the list restores it.
+    setCollections((prev) => {
+      const next = [...prev]
+      next.splice(Math.min(pending.index, next.length), 0, pending.collection)
+      return next
+    })
+  }, [])
+
+  // Leaving the page finishes the deletion instead of quietly cancelling it.
+  useEffect(() => {
+    window.addEventListener('pagehide', commitDeletion)
+    return () => window.removeEventListener('pagehide', commitDeletion)
+  }, [commitDeletion])
 
   // ========================================
   // UPDATE IMAGE
@@ -625,6 +701,13 @@ export function LibraryProvider({
   // ========================================
 
   const resetLibrary = useCallback(async () => {
+    // The reset brings every sample collection back, so there's nothing left to undo
+    if (pendingDeletion.current) {
+      window.clearTimeout(pendingDeletion.current.timer)
+      pendingDeletion.current = null
+      setRecentlyDeleted(null)
+    }
+
     try {
       await persist(() => loadLibrary(seed, SEED_VERSION, true))
     } catch (error) {
@@ -650,6 +733,9 @@ export function LibraryProvider({
         addImages,
         updateCollection,
         deleteCollection,
+        recentlyDeleted,
+        undoDeleteCollection,
+        dismissDeleted: commitDeletion,
         updateImage,
         resetLibrary,
       }}

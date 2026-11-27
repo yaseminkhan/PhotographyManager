@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { Trash2 } from 'lucide-react'
 import Dialog from '../components/Dialog'
 import './useUnsavedChanges.css'
 
@@ -154,6 +155,7 @@ export function useUnsavedChanges(
             className="unsaved-dialog-discard"
             onClick={() => leavePage(false)}
           >
+            <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
             DISCARD CHANGES
           </button>
 

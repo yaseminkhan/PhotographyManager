@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Lock, Globe, Plus, Info } from 'lucide-react'
 import Layout from '../components/Layout'
+import Switch from '../components/Switch'
 import { useAuth } from '../data/auth'
 import { useLibrary } from '../data/library'
 import type { Collection } from '../data/library'
@@ -262,17 +263,9 @@ export default function Collections() {
 
                 <div className="collection-privacy-section">
 
-                  <label className="collection-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={isPrivate}
-                      onChange={(event) =>
-                        setIsPrivate(event.target.checked)
-                      }
-                    />
-
-                    <span>Make this collection private</span>
-                  </label>
+                  <Switch checked={isPrivate} onChange={setIsPrivate}>
+                    Private
+                  </Switch>
 
                   {isPrivate && (
                     <div

@@ -499,6 +499,22 @@
   color: var(--color-text-muted);
 }
 
+.purchase-image-cell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Small picture of the sold photo, so it's recognisable at a glance */
+.purchase-image-thumb {
+  flex: 0 0 auto;
+  display: block;
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  background: var(--tile, #e5e1da);
+}
+
 .purchase-image {
   display: flex;
   flex-direction: column;

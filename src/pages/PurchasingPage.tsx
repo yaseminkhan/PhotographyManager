@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
+import { TagX } from 'lucide-react'
 import Dialog from '../components/Dialog'
 import Layout from '../components/Layout'
 import Thumbnail from '../components/Thumbnail'
@@ -13,7 +14,7 @@ const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/
 export default function PurchasingPage() {
   const { collections, updateImage } = useLibrary()
   const [draftPrices, setDraftPrices] = useState<Record<string, string>>({})
-  // Unsaved moves between the two sections (× removes, the price dialog adds); applied on save
+  // Unsaved moves between the two sections ("Remove from sale" removes, the price dialog adds); applied on save
   const [forSaleDrafts, setForSaleDrafts] = useState<Record<string, boolean>>({})
   // Image being listed for sale; the dialog asks for its price first
   const [listing, setListing] = useState<{ collectionId: string; image: LibraryImage } | null>(null)
@@ -144,14 +145,16 @@ export default function PurchasingPage() {
                     style={{ '--ar': image.aspectRatio } as CSSProperties}
                   >
                     <Thumbnail image={image} to={`/collections/${collectionId}/images/${image.id}`} label={image.title}>
+                      {/* Labelled, neutral and inside the image, so it reads differently from the red
+                          trash can that deletes a photo for good */}
                       <button
                         type="button"
-                        className="remove-badge"
+                        className="unlist-button"
                         aria-label={`Remove ${image.title} from sale`}
-                        title="Remove from sale"
                         onClick={() => removeFromSale(image.id)}
                       >
-                        ×
+                        <TagX size={14} strokeWidth={1.75} aria-hidden="true" />
+                        Remove from sale
                       </button>
                     </Thumbnail>
                     {/* Name under the bottom-left corner, price under the bottom-right */}
@@ -244,7 +247,17 @@ export default function PurchasingPage() {
         }
       >
         <form id="listing-form" className="field" onSubmit={confirmListing} noValidate>
-          <span className="small">Set a price for “{listing?.image.title}”</span>
+          {listing && (
+            <figure className="dialog-photo">
+              {listing.image.thumbSrc || listing.image.src ? (
+                <img src={listing.image.thumbSrc || listing.image.src || ''} alt="" />
+              ) : (
+                <span className="dialog-photo-placeholder" aria-hidden="true" />
+              )}
+              <figcaption>{listing.image.title}</figcaption>
+            </figure>
+          )}
+          <span className="small">Set a price</span>
           <div className={`price-input${listingTouched && listingPriceInvalid ? ' invalid' : ''}`}>
             <span aria-hidden="true">$</span>
             <input

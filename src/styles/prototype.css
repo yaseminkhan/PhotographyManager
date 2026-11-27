@@ -723,32 +723,78 @@ p {
   border-radius: 0;
 }
 
-.remove-badge {
-  position: absolute;
+.tile-with-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
 
-  top: -0.6rem;
-  right: -0.6rem;
+/* Name and delete button under a collection photo */
+.tile-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: default;
+}
 
-  width: 1.6rem;
-  height: 1.6rem;
+.tile-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
+/* Delete photo: a red trash can, so it can't be mistaken for "Remove from sale" */
+.tile-delete {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 2rem;
+  height: 2rem;
   padding: 0;
 
-  border: 1px solid var(--border);
-  border-radius: 50%;
-
-  background: #fff;
-  color: var(--text);
-
-  font-size: 1rem;
-  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--error);
 
   cursor: pointer;
 }
 
-.remove-badge:hover {
+.tile-delete:hover,
+.tile-delete:focus-visible {
   border-color: var(--error);
-  color: var(--error);
+  background: var(--error);
+  color: #fff;
+}
+
+/* Photo shown in confirmation pop-ups, so it's clear which one is meant */
+.dialog-photo {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.dialog-photo img,
+.dialog-photo-placeholder {
+  flex: 0 0 auto;
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  background: var(--tile);
+}
+
+.dialog-photo figcaption {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
 }
 
 /* Position number in the image's top-left corner, styled like the "01 / 11" counters */
@@ -808,6 +854,23 @@ p {
 .btn-danger:hover {
   background: #8f1e18;
   border-color: #8f1e18;
+}
+
+/* Red outline: clearly different from the dark Save changes button */
+.btn-danger-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-color: var(--error);
+  background: transparent;
+  color: var(--error);
+}
+
+.btn-danger-outline:hover,
+.btn-danger-outline:focus-visible {
+  border-color: var(--error);
+  background: var(--error);
+  color: #fff;
 }
 
 /* Neutral until hovered/focused */

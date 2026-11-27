@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import Layout from '../components/Layout'
+import { useLibrary } from '../data/library'
 import { formatPrice } from '../data/currency'
 import './PurchaseHistory.css'
 
@@ -16,10 +17,14 @@ type Purchase = {
   date: string
   buyer: string
   email: string
-  image: string
+  imageId: string // the sold photo in the library, so the list can show its picture
+  image: string // name and collection at the time of sale, used if the photo is later deleted
   collection: string
   amount: number
 }
+
+// A purchase with the photo's current name, collection and thumbnail
+type PurchaseRow = Purchase & { thumbSrc: string | null }
 
 type DateFilter =
   | 'all'
@@ -34,60 +39,67 @@ type SortField = 'date' | 'buyer' | 'image' | 'amount'
 
 type SortDirection = 'asc' | 'desc'
 
+// Sample sales of photos that are for sale in the sample library, at their listed prices
 const samplePurchases: Purchase[] = [
   {
     id: 1,
     date: '2026-10-24',
     buyer: 'Olivia Bennett',
     email: 'olivia.bennett@example.com',
-    image: 'Golden Hour',
-    collection: 'Landscapes',
-    amount: 85.0,
+    imageId: '1-img-1',
+    image: 'Rhonda',
+    collection: 'Spain/Portugal',
+    amount: 25.0,
   },
   {
     id: 2,
     date: '2026-10-21',
     buyer: 'James Wilson',
     email: 'james.wilson@example.com',
-    image: 'Quiet Streets',
-    collection: 'Street Photography',
-    amount: 120.0,
+    imageId: '3-img-1',
+    image: 'Glacier',
+    collection: 'Patagonia',
+    amount: 25.0,
   },
   {
     id: 3,
     date: '2026-10-18',
     buyer: 'Sophia Chen',
     email: 'sophia.chen@example.com',
-    image: 'Morning Light',
-    collection: 'Portraits',
-    amount: 95.0,
+    imageId: '2-img-5',
+    image: 'Skoki 2',
+    collection: 'Alberta',
+    amount: 45.0,
   },
   {
     id: 4,
     date: '2026-10-12',
     buyer: 'Ethan Parker',
     email: 'ethan.parker@example.com',
-    image: 'Still Waters',
-    collection: 'Landscapes',
-    amount: 150.0,
+    imageId: '1-img-9',
+    image: 'Cabo de Roca',
+    collection: 'Spain/Portugal',
+    amount: 65.0,
   },
   {
     id: 5,
     date: '2026-10-08',
     buyer: 'Isabella Martinez',
     email: 'isabella.martinez@example.com',
-    image: 'City After Dark',
-    collection: 'Street Photography',
-    amount: 110.0,
+    imageId: '3-img-5',
+    image: 'Mount Fitz Roy 2',
+    collection: 'Patagonia',
+    amount: 45.0,
   },
   {
     id: 6,
     date: '2026-09-29',
     buyer: 'Noah Thompson',
     email: 'noah.thompson@example.com',
-    image: 'Coastal Morning',
-    collection: 'Landscapes',
-    amount: 75.0,
+    imageId: '1-img-5',
+    image: 'Montserrat',
+    collection: 'Spain/Portugal',
+    amount: 45.0,
   },
 ]
 
@@ -192,6 +204,24 @@ function escapeCSV(value: string | number) {
 }
 
 export default function PurchaseHistoryPage() {
+  const { collections } = useLibrary()
+
+  // Match each sale to its photo, so renamed photos show their new name
+  const purchases: PurchaseRow[] = samplePurchases.map((purchase) => {
+    for (const collection of collections) {
+      const image = collection.images.find((img) => img.id === purchase.imageId)
+      if (image) {
+        return {
+          ...purchase,
+          image: image.title,
+          collection: collection.name,
+          thumbSrc: image.thumbSrc || image.src,
+        }
+      }
+    }
+    return { ...purchase, thumbSrc: null }
+  })
+
   const [dateFilter, setDateFilter] =
     useState<DateFilter>('all')
 
@@ -220,7 +250,7 @@ export default function PurchaseHistoryPage() {
   // FILTER PURCHASES
   // ========================================
 
-  const filteredPurchases = samplePurchases.filter(
+  const filteredPurchases = purchases.filter(
     (purchase) => {
       if (invalidDateRange) return false
 
@@ -699,15 +729,36 @@ export default function PurchaseHistoryPage() {
 
                       {/* Image */}
                       <td>
-                        <div className="purchase-image">
+                        <div className="purchase-image-cell">
 
-                          <span className="purchase-image-name">
-                            {purchase.image}
-                          </span>
+                          {purchase.thumbSrc ? (
+                            <img
+                              src={purchase.thumbSrc}
+                              alt=""
+                              className="purchase-image-thumb"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            // The photo is no longer in the library
+                            <span
+                              className="purchase-image-thumb purchase-image-missing"
+                              title="This photo is no longer in your library"
+                              aria-hidden="true"
+                            />
+                          )}
 
-                          <span className="purchase-image-collection">
-                            {purchase.collection}
-                          </span>
+                          <div className="purchase-image">
+
+                            <span className="purchase-image-name">
+                              {purchase.image}
+                            </span>
+
+                            <span className="purchase-image-collection">
+                              {purchase.collection}
+                            </span>
+
+                          </div>
 
                         </div>
                       </td>
@@ -763,7 +814,7 @@ export default function PurchaseHistoryPage() {
           >
             <span>
               Showing {sortedPurchases.length} of{' '}
-              {samplePurchases.length} transactions
+              {purchases.length} transactions
             </span>
           </div>
 

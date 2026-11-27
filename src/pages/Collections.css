@@ -341,22 +341,11 @@
   gap: 15px;
 }
 
-.collection-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* Same Private switch as the collection page */
+.collection-privacy-section .toggle {
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--color-text);
-  cursor: pointer;
-}
-
-.collection-checkbox input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--color-accent);
-  cursor: pointer;
 }
 
 /* ========================================

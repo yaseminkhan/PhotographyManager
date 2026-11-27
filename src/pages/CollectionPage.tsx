@@ -9,13 +9,15 @@ import {
   Check,
   Lock,
   Globe,
+  Trash2,
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Dialog from '../components/Dialog'
 import EditableText from '../components/EditableText'
 import Layout from '../components/Layout'
+import Switch from '../components/Switch'
 import Thumbnail from '../components/Thumbnail'
-import { useLibrary, type Collection, type LibraryImage } from '../data/library'
+import { UNDO_MS, useLibrary, type Collection, type LibraryImage } from '../data/library'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import { createShareLink } from '../data/sharing'
 import './CollectionPage.css'
@@ -207,14 +209,6 @@ function CollectionEditor({ collection }: { collection: Collection }) {
               Save changes
             </button>
 
-            <button
-              type="button"
-              className="btn btn-secondary btn-delete"
-              onClick={() => setConfirmingDelete(true)}
-            >
-              Delete collection
-            </button>
-
             <Link
               to={previewPath}
               className="btn btn-secondary"
@@ -242,20 +236,9 @@ function CollectionEditor({ collection }: { collection: Collection }) {
               <span>Share collection</span>
             </button>
 
-            <label className="toggle">
-              <span>Private</span>
-
-              <input
-                type="checkbox"
-                role="switch"
-                checked={draft.isPrivate}
-                onChange={(e) => {
-                  setPendingPrivacy(e.target.checked)
-                }}
-              />
-
-              <span className="toggle-track" aria-hidden="true" />
-            </label>
+            <Switch checked={draft.isPrivate} onChange={setPendingPrivacy}>
+              Private
+            </Switch>
 
           </div>
 
@@ -327,6 +310,7 @@ function CollectionEditor({ collection }: { collection: Collection }) {
             style={{ '--ar': image.aspectRatio } as CSSProperties}
             className={[
               'tile-wrap',
+              'tile-with-caption',
               dragId === image.id && 'dragging',
               overId === image.id &&
                 dragId !== image.id &&
@@ -369,18 +353,24 @@ function CollectionEditor({ collection }: { collection: Collection }) {
               <span className="position-badge" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
+            </Thumbnail>
+
+            {/* Delete sits under the image, away from the corners people grab to drag */}
+            <div className="tile-caption">
+              <p className="tile-title" title={image.title}>
+                {image.title}
+              </p>
               <button
                 type="button"
-                className="remove-badge"
-                aria-label={`Delete ${image.title}`}
+                className="tile-delete"
+                aria-label={`Delete ${image.title} from your library`}
                 title="Delete photo"
-                onClick={() =>
-                  setImageToRemove(image)
-                }
+                draggable={false}
+                onClick={() => setImageToRemove(image)}
               >
-                ×
+                <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
-            </Thumbnail>
+            </div>
           </li>
         ))}
 
@@ -421,6 +411,28 @@ function CollectionEditor({ collection }: { collection: Collection }) {
         </li>
 
       </ul>
+
+      {/* ========================================
+          DELETE COLLECTION (kept apart from Save changes)
+      ======================================== */}
+
+      <section className="collection-danger-zone" aria-labelledby="danger-zone-title">
+        <div>
+          <h2 id="danger-zone-title">Delete this collection</h2>
+          <p className="muted">
+            Removes the collection and all {collection.images.length}{' '}
+            {collection.images.length === 1 ? 'photo' : 'photos'} in it from your library.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-danger-outline"
+          onClick={() => setConfirmingDelete(true)}
+        >
+          <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+          Delete collection
+        </button>
+      </section>
 
       {/* ========================================
           SHARE COLLECTION DIALOG
@@ -635,9 +647,16 @@ function CollectionEditor({ collection }: { collection: Collection }) {
       >
         <div className="collection-confirmation-content">
 
-          <p className="collection-confirmation-description">
-            Are you sure you want to remove “{imageToRemove?.title}”?
-          </p>
+          {imageToRemove && (
+            <figure className="dialog-photo">
+              {imageToRemove.thumbSrc || imageToRemove.src ? (
+                <img src={imageToRemove.thumbSrc || imageToRemove.src || ''} alt="" />
+              ) : (
+                <span className="dialog-photo-placeholder" aria-hidden="true" />
+              )}
+              <figcaption>{imageToRemove.title}</figcaption>
+            </figure>
+          )}
 
           <div className="collection-confirmation-info collection-confirmation-danger">
 
@@ -706,12 +725,13 @@ function CollectionEditor({ collection }: { collection: Collection }) {
             />
 
             <div>
-              <h3>This action cannot be undone</h3>
+              <h3>This deletes every photo in it</h3>
 
               <p>
-                Deleting this collection will permanently remove the
-                collection and all {collection.images.length}{' '}
-                {collection.images.length === 1 ? 'photo' : 'photos'} in it.
+                The collection and all {collection.images.length}{' '}
+                {collection.images.length === 1 ? 'photo' : 'photos'} in it
+                will be removed from your library. You'll have{' '}
+                {UNDO_MS / 1000} seconds to undo; after that it's permanent.
               </p>
             </div>
 

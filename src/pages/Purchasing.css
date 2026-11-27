@@ -166,3 +166,47 @@
 .thumb-frame:has(.thumb-button:focus-visible) .add-overlay {
   opacity: 1;
 }
+
+/* "Remove from sale" on an image for sale: a labelled pill inside the image, shown on hover or focus */
+.unlist-button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  padding: 0.3rem 0.6rem;
+
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  background: rgb(48 42 42 / 0.75);
+  color: #fff;
+
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.thumb-frame:hover .unlist-button,
+.thumb-frame:focus-within .unlist-button {
+  opacity: 1;
+}
+
+.unlist-button:hover,
+.unlist-button:focus-visible {
+  background: var(--color-text);
+}
+
+/* No hover on touch screens, so keep it visible there */
+@media (hover: none) {
+  .unlist-button {
+    opacity: 1;
+  }
+}

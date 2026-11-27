@@ -132,6 +132,65 @@
   font-size: 13px;
 }
 
+/* "Remembered it? Back to login" on the reset form */
+.login-switch {
+  margin: 28px 0 0;
+  color: #776f68;
+  font-size: 14px;
+}
+
+.login-text-link {
+  color: #302a2a;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.login-text-link:hover {
+  color: #9a6b65;
+}
+
+/* Password label with "Forgot password?" on the right */
+.login-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login-hint {
+  width: 100%;
+  margin: 0;
+  color: #776f68;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Shown after a reset link is requested */
+.login-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.login-notice p {
+  margin: 0;
+  color: #302a2a;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.login-button-link {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
 /* Input groups */
 .login-field {
   display: flex;
