@@ -9,6 +9,7 @@ import {
 import Layout from '../components/Layout'
 import { useAuth } from '../data/auth'
 import ViewerImage from '../components/ViewerImage'
+import { formatPrice } from '../data/currency'
 import { useLibrary } from '../data/library'
 import { withShareToken } from '../data/sharing'
 import './ImagePages.css'
@@ -206,7 +207,7 @@ export default function ImagePreviewPage() {
 
             {image.forSale && image.price !== null && (
               <span className="price">
-                ${image.price.toFixed(2)}
+                {formatPrice(image.price)}
               </span>
             )}
 

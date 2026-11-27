@@ -31,7 +31,7 @@
 
 .sale-caption .price-input {
   flex: 0 0 auto;
-  width: 5.5rem;
+  width: 8rem; /* fits the amount plus "CAD" */
   padding: 0.25rem 0.45rem;
   font-size: 0.9rem;
 }

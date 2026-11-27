@@ -167,7 +167,8 @@
   gap: 30px;
   margin-bottom: 30px;
 
-  padding-right: 350px;
+  /* Clear the buttons positioned in the top-right corner (about 440px wide) */
+  padding-right: 470px;
 }
 
 .collection-edit-header .collection-meta {

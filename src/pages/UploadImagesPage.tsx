@@ -5,14 +5,45 @@ import {
   type DragEvent,
 } from 'react'
 
-import { ImagePlus, X, Check } from 'lucide-react'
+import { ImagePlus, X, Check, LoaderCircle, CircleAlert, Image } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import Layout from '../components/Layout'
-import { useLibrary } from '../data/library'
+import { useLibrary, type UploadStatus } from '../data/library'
 import './UploadImages.css'
 
+type FileStatus = UploadStatus | 'waiting'
+
+const STATUS_LABELS: Record<FileStatus, string> = {
+  waiting: 'WAITING',
+  preparing: 'PREPARING…',
+  ready: 'READY',
+  saving: 'SAVING…',
+  done: 'UPLOADED',
+  failed: 'FAILED',
+}
+
+// How full each photo's own bar is at each step
+const STATUS_PROGRESS: Record<FileStatus, number> = {
+  waiting: 0,
+  preparing: 45,
+  ready: 80,
+  saving: 90,
+  done: 100,
+  failed: 100,
+}
+
+const SHOW_COMPLETE_MS = 800 // pause on "uploaded" before returning to the collection
+
 const MAX_BYTES = 100 * 1024 * 1024
+
+// Supported formats: JPEG and PNG (checked by type, falling back to extension)
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png']
+const ACCEPTED_EXTENSIONS = /\.(jpe?g|png)$/i
+
+function isSupportedImage(file: File) {
+  return ACCEPTED_TYPES.includes(file.type) || ACCEPTED_EXTENSIONS.test(file.name)
+}
 
 function formatSize(bytes: number) {
   return bytes >= 1024 * 1024
@@ -33,8 +64,26 @@ export default function UploadImagesPage() {
   const [errors, setErrors] = useState<string[]>([])
   const [dragging, setDragging] = useState(false)
   const [processing, setProcessing] = useState(false)
+  // Status of each selected file (by index) once uploading starts
+  const [statuses, setStatuses] = useState<FileStatus[]>([])
 
   const collection = getCollection(collectionId)
+
+  // Overall progress: one step per photo prepared, plus a final step for saving them all
+  const uploading = statuses.length > 0
+  const prepared = statuses.filter((s) => s === 'ready' || s === 'saving' || s === 'done').length
+  const allDone = uploading && statuses.every((s) => s === 'done')
+  const failed = statuses.includes('failed')
+  const percent = uploading
+    ? Math.round(((prepared + (allDone ? 1 : 0)) / (files.length + 1)) * 100)
+    : 0
+  const current = statuses.indexOf('preparing')
+
+  let summary = ''
+  if (failed) summary = 'Upload failed'
+  else if (allDone) summary = `${files.length} ${files.length === 1 ? 'image' : 'images'} uploaded`
+  else if (statuses.includes('saving')) summary = 'Saving to your library…'
+  else if (current >= 0) summary = `Preparing image ${current + 1} of ${files.length}`
 
   // Identify whether this is a newly created collection.
   const isNewCollection = searchParams.get('new') === 'true'
@@ -54,8 +103,8 @@ export default function UploadImagesPage() {
     const rejected: string[] = []
 
     for (const file of Array.from(list)) {
-      if (!file.type.startsWith('image/')) {
-        rejected.push(`${file.name} is not an image file.`)
+      if (!isSupportedImage(file)) {
+        rejected.push(`${file.name} is not a JPEG or PNG image.`)
       } else if (file.size > MAX_BYTES) {
         rejected.push(`${file.name} is larger than 100 MB.`)
       } else {
@@ -65,6 +114,7 @@ export default function UploadImagesPage() {
 
     setFiles((prev) => [...prev, ...accepted])
     setErrors(rejected)
+    setStatuses([])
   }
 
   function onInputChange(event: ChangeEvent<HTMLInputElement>) {
@@ -80,6 +130,7 @@ export default function UploadImagesPage() {
 
   function removeFile(index: number) {
     setFiles((prev) => prev.filter((_, i) => i !== index))
+    setStatuses([]) // clears a failed attempt's statuses so the list can be retried
   }
 
   // ========================================
@@ -90,12 +141,17 @@ export default function UploadImagesPage() {
     if (files.length === 0 || processing) return
 
     setProcessing(true)
+    setErrors([])
+    setStatuses(files.map(() => 'waiting'))
 
     try {
-      await addImages(collectionId, files)
+      await addImages(collectionId, files, (index, status) =>
+        setStatuses((prev) => prev.map((s, i) => (i === index ? status : s)))
+      )
 
       // Images have been saved, so keep the collection.
-      navigate(`/collections/${collectionId}`)
+      // Pause briefly so the completed progress is visible.
+      setTimeout(() => navigate(`/collections/${collectionId}`), SHOW_COMPLETE_MS)
     } catch {
       setErrors([
         'Unable to upload images. Please try again.',
@@ -200,13 +256,13 @@ export default function UploadImagesPage() {
                 </button>
 
                 <span className="upload-images-limit">
-                  IMAGE FILES ONLY · MAXIMUM 100 MB PER FILE
+                  JPEG OR PNG ONLY · MAXIMUM 100 MB PER FILE
                 </span>
 
                 <input
                   ref={inputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,.jpg,.jpeg,.png"
                   multiple
                   hidden
                   onChange={onInputChange}
@@ -238,40 +294,80 @@ export default function UploadImagesPage() {
                   </span>
                 </div>
 
+                {/* Overall upload progress */}
+                {uploading && (
+                  <div className={`upload-progress${failed ? ' failed' : ''}`}>
+                    <div className="upload-progress-text">
+                      <span role="status" aria-live="polite">{summary}</span>
+                      <span>{percent}%</span>
+                    </div>
+                    <div
+                      className="upload-progress-track"
+                      role="progressbar"
+                      aria-label="Upload progress"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={percent}
+                    >
+                      <div className="upload-progress-fill" style={{ width: `${percent}%` }} />
+                    </div>
+                  </div>
+                )}
+
                 <ul className="upload-images-file-list">
-                  {files.map((file, index) => (
-                    <li key={`${file.name}-${index}`}>
-                      <div className="upload-images-file-info">
-                        <div className="upload-images-file-icon">
-                          <Check
-                            size={17}
-                            strokeWidth={1.5}
-                            aria-hidden="true"
-                          />
+                  {files.map((file, index) => {
+                    const status = statuses[index]
+
+                    return (
+                      <li key={`${file.name}-${index}`} className={status ? `upload-file-${status}` : undefined}>
+                        <div className="upload-images-file-info">
+                          <div className="upload-images-file-icon">
+                            {status === 'preparing' || status === 'saving' ? (
+                              <LoaderCircle size={17} strokeWidth={1.5} className="upload-spinner" aria-hidden="true" />
+                            ) : status === 'failed' ? (
+                              <CircleAlert size={17} strokeWidth={1.5} aria-hidden="true" />
+                            ) : status === 'waiting' ? (
+                              <Image size={17} strokeWidth={1.5} aria-hidden="true" />
+                            ) : (
+                              <Check size={17} strokeWidth={1.5} aria-hidden="true" />
+                            )}
+                          </div>
+
+                          <div className="upload-images-file-details">
+                            <span className="upload-images-file-name">
+                              {file.name}
+                            </span>
+
+                            <span className="upload-images-file-size">
+                              {formatSize(file.size)}
+                            </span>
+
+                            {/* This photo's own progress */}
+                            {status && (
+                              <div className="upload-file-track" aria-hidden="true">
+                                <div className="upload-file-fill" style={{ width: `${STATUS_PROGRESS[status]}%` }} />
+                              </div>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="upload-images-file-details">
-                          <span className="upload-images-file-name">
-                            {file.name}
-                          </span>
-
-                          <span className="upload-images-file-size">
-                            {formatSize(file.size)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        className="upload-images-remove"
-                        onClick={() => removeFile(index)}
-                        disabled={processing}
-                        aria-label={`Remove ${file.name}`}
-                      >
-                        <X size={18} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
+                        {/* Status while uploading; after a failure the remove button returns so the list can be retried */}
+                        {status && processing ? (
+                          <span className="upload-file-status">{STATUS_LABELS[status]}</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="upload-images-remove"
+                            onClick={() => removeFile(index)}
+                            disabled={processing}
+                            aria-label={`Remove ${file.name}`}
+                          >
+                            <X size={18} aria-hidden="true" />
+                          </button>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             )}
@@ -294,7 +390,7 @@ export default function UploadImagesPage() {
                 onClick={onFinish}
               >
                 {processing
-                  ? 'PREPARING IMAGES...'
+                  ? `UPLOADING… ${percent}%`
                   : `FINISH${files.length > 0 ? ` (${files.length})` : ''}`}
               </button>
             </div>

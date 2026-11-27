@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import Layout from '../components/Layout'
+import { formatPrice } from '../data/currency'
 import './PurchaseHistory.css'
 
 type Purchase = {
@@ -105,13 +106,8 @@ function toDateString(date: Date) {
   return `${year}-${month}-${day}`
 }
 
-// Format currency.
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat('en-CA', {
-    style: 'currency',
-    currency: 'CAD',
-  }).format(amount)
-}
+// Format currency (shared formatter, so amounts read "$85.00 CAD" like prices elsewhere).
+const formatCurrency = formatPrice
 
 // Format dates for display.
 function formatDate(date: string) {

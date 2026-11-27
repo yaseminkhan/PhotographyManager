@@ -317,7 +317,8 @@ function CollectionEditor({ collection }: { collection: Collection }) {
           IMAGE GRID
       ======================================== */}
 
-      <ul className="image-grid">
+      {/* While dragging, every image shows its position number */}
+      <ul className={`image-grid${dragId ? ' reordering' : ''}`}>
 
         {draft.images.map((image, i) => (
           <li
@@ -364,6 +365,10 @@ function CollectionEditor({ collection }: { collection: Collection }) {
                 i + 1
               } of ${draft.images.length}`}
             >
+              {/* Position in the collection, shown on hover/focus (the link label already announces it) */}
+              <span className="position-badge" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <button
                 type="button"
                 className="remove-badge"
@@ -680,7 +685,7 @@ function CollectionEditor({ collection }: { collection: Collection }) {
               className="collection-dialog-confirm collection-dialog-danger"
               onClick={confirmDeleteCollection}
             >
-              CONFIRM
+              DELETE COLLECTION
             </button>
           </>
         }

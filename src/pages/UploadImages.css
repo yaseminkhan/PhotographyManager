@@ -394,6 +394,112 @@
 }
 
 /* ========================================
+   UPLOAD PROGRESS
+======================================== */
+
+.upload-progress {
+  margin-bottom: 20px;
+}
+
+.upload-progress-text {
+  display: flex;
+  justify-content: space-between;
+
+  gap: 20px;
+  margin-bottom: 10px;
+
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 1px;
+
+  color: var(--color-text-muted);
+}
+
+.upload-progress-track,
+.upload-file-track {
+  width: 100%;
+  overflow: hidden;
+
+  background-color: var(--color-sidebar);
+}
+
+.upload-progress-track {
+  height: 6px;
+}
+
+.upload-progress-fill,
+.upload-file-fill {
+  height: 100%;
+
+  background-color: var(--color-text);
+
+  transition: width 0.3s ease;
+}
+
+.upload-progress.failed .upload-progress-text span:first-child {
+  color: var(--error);
+}
+
+.upload-progress.failed .upload-progress-fill {
+  background-color: var(--error);
+}
+
+/* Each photo's own thin bar, under its name and size */
+.upload-file-track {
+  width: 220px;
+  max-width: 100%;
+  height: 3px;
+
+  margin-top: 2px;
+}
+
+.upload-file-done .upload-file-fill {
+  background-color: var(--color-accent);
+}
+
+.upload-file-failed .upload-file-fill {
+  background-color: var(--error);
+}
+
+.upload-file-failed .upload-images-file-icon {
+  color: var(--error);
+}
+
+.upload-file-status {
+  flex-shrink: 0;
+
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+
+  color: var(--color-text-muted);
+}
+
+.upload-file-done .upload-file-status {
+  color: var(--color-accent);
+}
+
+.upload-file-failed .upload-file-status {
+  color: var(--error);
+}
+
+.upload-spinner {
+  animation: upload-spin 1s linear infinite;
+}
+
+@keyframes upload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-spinner {
+    animation: none;
+  }
+}
+
+/* ========================================
    REMOVE FILE BUTTON
 ======================================== */
 

@@ -437,14 +437,16 @@ p {
 }
 
 /* Editable content layout */
+/* Box hugs its text (up to 40rem) so the edit button sits just after it */
 .editable {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, auto) auto;
   align-items: start;
 
   gap: 0.4rem;
 
-  width: min(100%, 40rem);
+  width: fit-content;
+  max-width: min(100%, 40rem);
 }
 
 /* Editable text and input fields */
@@ -475,6 +477,7 @@ p {
 
 .editable-field {
   width: 100%;
+  min-width: min(12rem, 100%); /* room to type even when the text is short or empty */
 
   border-bottom-color: var(--color-accent);
   box-shadow: 0 1px 0 var(--color-accent);
@@ -748,6 +751,33 @@ p {
   color: var(--error);
 }
 
+/* Position number in the image's top-left corner, styled like the "01 / 11" counters */
+.position-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+
+  padding: 0.25rem 0.5rem;
+
+  background: var(--button);
+  color: var(--button-text);
+
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  line-height: 1;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.tile-wrap:hover .position-badge,
+.tile-wrap:focus-within .position-badge,
+.image-grid.reordering .position-badge {
+  opacity: 1;
+}
+
 .add-tile {
   display: flex;
   align-items: center;
@@ -885,6 +915,16 @@ p {
 
 .price-input input:focus-visible {
   outline: none;
+}
+
+/* Currency code after the amount, e.g. "$ 25.00 CAD" */
+.price-currency {
+  flex-shrink: 0;
+
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+
+  color: var(--muted);
 }
 
 .field-hint,

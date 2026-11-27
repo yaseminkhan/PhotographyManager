@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import Dialog from '../components/Dialog'
 import Layout from '../components/Layout'
 import Thumbnail from '../components/Thumbnail'
+import { CURRENCY } from '../data/currency'
 import { useLibrary, type LibraryImage } from '../data/library'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import './Purchasing.css'
@@ -163,13 +164,14 @@ export default function PurchasingPage() {
                         <input
                           type="text"
                           inputMode="decimal"
-                          aria-label={`Price for ${image.title}`}
+                          aria-label={`Price for ${image.title} in Canadian dollars`}
                           aria-invalid={priceInvalid}
                           value={price}
                           onChange={(event) =>
                             setDraftPrices((current) => ({ ...current, [image.id]: event.target.value }))
                           }
                         />
+                        <span className="price-currency" aria-hidden="true">{CURRENCY}</span>
                       </div>
                     </div>
                     {priceInvalid && <p className="field-error">Enter a price, such as 25 or 25.50.</p>}
@@ -248,12 +250,13 @@ export default function PurchasingPage() {
             <input
               type="text"
               inputMode="decimal"
-              aria-label="Price in dollars"
+              aria-label="Price in Canadian dollars"
               aria-invalid={listingTouched && listingPriceInvalid}
               autoFocus
               value={listingPrice}
               onChange={(event) => setListingPrice(event.target.value)}
             />
+            <span className="price-currency" aria-hidden="true">{CURRENCY}</span>
           </div>
           {listingTouched && listingPriceInvalid && <p className="field-error">Enter a price, such as 25 or 25.50.</p>}
         </form>

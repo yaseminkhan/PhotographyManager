@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import Layout from '../components/Layout'
 import { useAuth } from '../data/auth'
 import Thumbnail from '../components/Thumbnail'
+import { formatPrice } from '../data/currency'
 import { useLibrary } from '../data/library'
 import './Purchasing.css'
 
@@ -44,7 +45,7 @@ export default function PurchasingPreviewPage() {
                   <p className="sale-title" title={image.title}>
                     {image.title}
                   </p>
-                  {image.price !== null && <p className="sale-price">${image.price.toFixed(2)}</p>}
+                  {image.price !== null && <p className="sale-price">{formatPrice(image.price)}</p>}
                 </div>
               </li>
             ))}

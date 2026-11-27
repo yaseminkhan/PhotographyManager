@@ -43,6 +43,9 @@ export type Collection = {
   images: LibraryImage[]
 }
 
+// Per-photo status reported while images are being added
+export type UploadStatus = 'preparing' | 'ready' | 'saving' | 'done' | 'failed'
+
 const THUMB_SIZE = 480
 
 type Thumbnail = {
@@ -341,7 +344,8 @@ type LibraryContextValue = {
 
   addImages: (
     collectionId: string,
-    files: File[]
+    files: File[],
+    onProgress?: (fileIndex: number, status: UploadStatus) => void
   ) => Promise<void>
 
   updateCollection: (
@@ -456,12 +460,21 @@ export function LibraryProvider({
   // ========================================
 
   const addImages = useCallback(
-    async (collectionId: string, files: File[]) => {
+    async (
+      collectionId: string,
+      files: File[],
+      onProgress?: (fileIndex: number, status: UploadStatus) => void
+    ) => {
       const stamp = Date.now()
 
-      const thumbnails = await Promise.all(
-        files.map(makeThumbnail)
-      )
+      // One photo at a time, so the upload page can show each one's progress
+      // (and large photos aren't all decoded in memory at once).
+      const thumbnails: Thumbnail[] = []
+      for (const [i, file] of files.entries()) {
+        onProgress?.(i, 'preparing')
+        thumbnails.push(await makeThumbnail(file))
+        onProgress?.(i, 'ready')
+      }
 
       const records: ImageRecord[] = files.map((file, i) => ({
         id: `${collectionId}-${stamp}-${i}`,
@@ -486,7 +499,14 @@ export function LibraryProvider({
       // Save before showing the photos. If saving fails (for example the
       // browser's storage is full), the upload page shows its error message
       // instead of the photos silently disappearing after a refresh.
-      await persist(() => putImages(records))
+      files.forEach((_, i) => onProgress?.(i, 'saving'))
+      try {
+        await persist(() => putImages(records))
+      } catch (error) {
+        files.forEach((_, i) => onProgress?.(i, 'failed'))
+        throw error
+      }
+      files.forEach((_, i) => onProgress?.(i, 'done'))
 
       const newImages: LibraryImage[] = records.map((record, i) => ({
         id: record.id,

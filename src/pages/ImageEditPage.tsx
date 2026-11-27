@@ -5,6 +5,7 @@ import EditableText from '../components/EditableText'
 import Layout from '../components/Layout'
 import ViewerImage from '../components/ViewerImage'
 import { useLibrary, type Collection, type LibraryImage } from '../data/library'
+import { CURRENCY } from '../data/currency'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import './ImagePages.css'
 
@@ -321,7 +322,7 @@ function ImageEditor({
             <input
               inputMode="decimal"
               placeholder="Price"
-              aria-label="Price in dollars"
+              aria-label="Price in Canadian dollars"
               aria-invalid={priceInvalid}
               aria-describedby="price-help"
               disabled={!draft.forSale}
@@ -333,6 +334,8 @@ function ImageEditor({
                 }))
               }
             />
+
+            <span className="price-currency" aria-hidden="true">{CURRENCY}</span>
           </div>
 
           <p
@@ -342,7 +345,7 @@ function ImageEditor({
             }
           >
             {priceInvalid
-              ? 'Enter a price in dollars, like 25 or 25.50.'
+              ? 'Enter a price in Canadian dollars, like 25 or 25.50.'
               : priceMissing
                 ? 'Add a price to list this photo for sale.'
                 : ''}
