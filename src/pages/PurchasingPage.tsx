@@ -6,6 +6,7 @@ import Layout from '../components/Layout'
 import Thumbnail from '../components/Thumbnail'
 import { CURRENCY } from '../data/currency'
 import { useLibrary, type LibraryImage } from '../data/library'
+import { photoLink } from '../data/origin'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import './Purchasing.css'
 
@@ -109,7 +110,7 @@ export default function PurchasingPage() {
   return (
     <Layout>
       <form className="page" onSubmit={submit}>
-        {/* Status, Save changes and Preview on top like the collection page; sales history spans both buttons below */}
+        {/* Status, Save changes and Preview on top like the collection page. Sales history is in the sidebar */}
         <header className="page-header">
           <h1 className="page-title">Purchasing</h1>
           <div className="purchase-actions">
@@ -122,9 +123,6 @@ export default function PurchasingPage() {
             {/* Preview sits top-right, where "Exit preview" is */}
             <Link to="/purchasing/preview" className="btn btn-secondary">
               Preview
-            </Link>
-            <Link to="/purchasing/history" className="btn btn-secondary purchase-history-btn">
-              View sales history
             </Link>
           </div>
         </header>
@@ -144,17 +142,22 @@ export default function PurchasingPage() {
                     key={`${collectionId}-${image.id}`}
                     style={{ '--ar': image.aspectRatio } as CSSProperties}
                   >
-                    <Thumbnail image={image} to={`/collections/${collectionId}/images/${image.id}`} label={image.title}>
+                    <Thumbnail
+                      image={image}
+                      to={photoLink(`/collections/${collectionId}/images/${image.id}`, { from: 'purchasing' })}
+                      label={image.title}
+                    >
                       {/* Labelled, neutral and inside the image, so it reads differently from the red
                           trash can that deletes a photo for good */}
                       <button
                         type="button"
                         className="unlist-button"
                         aria-label={`Remove ${image.title} from sale`}
+                        title="Remove from sale"
                         onClick={() => removeFromSale(image.id)}
                       >
                         <TagX size={14} strokeWidth={1.75} aria-hidden="true" />
-                        Remove from sale
+                        <span className="unlist-label">Remove from sale</span>
                       </button>
                     </Thumbnail>
                     {/* Name under the bottom-left corner, price under the bottom-right */}

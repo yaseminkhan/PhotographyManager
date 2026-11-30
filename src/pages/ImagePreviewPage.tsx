@@ -11,17 +11,19 @@ import { useAuth } from '../data/auth'
 import ViewerImage from '../components/ViewerImage'
 import { formatPrice } from '../data/currency'
 import { useLibrary } from '../data/library'
+import { getPhotoOrigin, photoLink, type PhotoOrigin } from '../data/origin'
 import { withShareToken } from '../data/sharing'
 import './ImagePages.css'
 
 const imagePath = (
   collectionId: string,
   imageId: string,
-  shareToken: string | null
+  shareToken: string | null,
+  from: PhotoOrigin
 ) =>
-  withShareToken(
+  photoLink(
     `/collections/${collectionId}/preview/images/${imageId}`,
-    shareToken
+    { share: shareToken, from }
   )
 
 function formatFileSize(bytes?: number) {
@@ -40,6 +42,9 @@ export default function ImagePreviewPage() {
   // Preserve shared access when navigating between images.
   const shareToken = searchParams.get('share')
 
+  // Opened from the purchase page: the back link returns there instead of to the collection
+  const from = getPhotoOrigin(searchParams)
+
   const collection = getCollection(collectionId)
   const images = collection?.images ?? []
   const index = images.findIndex((img) => img.id === imageId)
@@ -55,13 +60,13 @@ export default function ImagePreviewPage() {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'ArrowLeft' && prev) {
         navigate(
-          imagePath(collectionId, prev.id, shareToken)
+          imagePath(collectionId, prev.id, shareToken, from)
         )
       }
 
       if (e.key === 'ArrowRight' && next) {
         navigate(
-          imagePath(collectionId, next.id, shareToken)
+          imagePath(collectionId, next.id, shareToken, from)
         )
       }
     }
@@ -69,7 +74,7 @@ export default function ImagePreviewPage() {
     window.addEventListener('keydown', onKey)
 
     return () => window.removeEventListener('keydown', onKey)
-  }, [prev, next, collectionId, navigate, shareToken])
+  }, [prev, next, collectionId, navigate, shareToken, from])
 
   if (!collection || !image) {
     return (
@@ -90,19 +95,20 @@ export default function ImagePreviewPage() {
         <div className="image-preview-top-nav">
 
           <Link
-            to={withShareToken(
-              `/collections/${collection.id}/preview`,
-              shareToken
-            )}
+            to={
+              from === 'purchasing'
+                ? '/purchasing/preview'
+                : withShareToken(`/collections/${collection.id}/preview`, shareToken)
+            }
             className="image-page-back"
           >
             <ArrowLeft size={18} aria-hidden="true" />
-            <span>BACK TO COLLECTION</span>
+            <span>{from === 'purchasing' ? 'BACK TO IMAGES FOR PURCHASE' : 'BACK TO COLLECTION'}</span>
           </Link>
 
           {isAuthenticated && (
             <Link
-              to={`/collections/${collection.id}/images/${image.id}`}
+              to={photoLink(`/collections/${collection.id}/images/${image.id}`, { from })}
               className="btn btn-secondary image-preview-exit"
             >
               Exit preview
@@ -141,7 +147,7 @@ export default function ImagePreviewPage() {
             onClick={() =>
               prev &&
               navigate(
-                imagePath(collectionId, prev.id, shareToken)
+                imagePath(collectionId, prev.id, shareToken, from)
               )
             }
           >
@@ -161,7 +167,7 @@ export default function ImagePreviewPage() {
             onClick={() =>
               next &&
               navigate(
-                imagePath(collectionId, next.id, shareToken)
+                imagePath(collectionId, next.id, shareToken, from)
               )
             }
           >

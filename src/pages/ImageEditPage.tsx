@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import EditableText from '../components/EditableText'
 import Layout from '../components/Layout'
 import Switch from '../components/Switch'
 import ViewerImage from '../components/ViewerImage'
 import { useLibrary, type Collection, type LibraryImage } from '../data/library'
 import { CURRENCY } from '../data/currency'
+import { getPhotoOrigin, photoLink, type PhotoOrigin } from '../data/origin'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
 import './ImagePages.css'
 
@@ -26,8 +27,8 @@ const toDraft = (image: LibraryImage): Draft => ({
 
 const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/
 
-const imagePath = (collectionId: string, imageId: string) =>
-  `/collections/${collectionId}/images/${imageId}`
+const imagePath = (collectionId: string, imageId: string, from: PhotoOrigin) =>
+  photoLink(`/collections/${collectionId}/images/${imageId}`, { from })
 
 function formatFileSize(bytes?: number) {
   if (bytes === undefined) return 'Unavailable'
@@ -43,6 +44,13 @@ function ImageEditor({
   image: LibraryImage
 }) {
   const { updateImage } = useLibrary()
+
+  // Opened from the Purchasing page: the back link returns there instead of to the collection
+  const [searchParams] = useSearchParams()
+  const from = getPhotoOrigin(searchParams)
+  const backPath = from === 'purchasing' ? '/purchasing' : `/collections/${collection.id}`
+  const backLabel = from === 'purchasing' ? 'BACK TO IMAGES FOR PURCHASE' : 'BACK TO COLLECTION'
+  const previewPath = photoLink(`/collections/${collection.id}/preview/images/${image.id}`, { from })
 
   const [draft, setDraft] = useState<Draft>(() => toDraft(image))
 
@@ -102,11 +110,11 @@ function ImageEditor({
       if ((e.target as Element).closest('input, textarea')) return
 
       if (e.key === 'ArrowLeft' && prev) {
-        requestNavigate(imagePath(collection.id, prev.id))
+        requestNavigate(imagePath(collection.id, prev.id, from))
       }
 
       if (e.key === 'ArrowRight' && next) {
-        requestNavigate(imagePath(collection.id, next.id))
+        requestNavigate(imagePath(collection.id, next.id, from))
       }
     }
 
@@ -125,17 +133,17 @@ function ImageEditor({
       <div className="image-preview-top-nav">
 
         <Link
-          to={`/collections/${collection.id}`}
+          to={backPath}
           className="image-page-back"
           onClick={(event) => {
             if (dirty) {
               event.preventDefault()
-              requestNavigate(`/collections/${collection.id}`)
+              requestNavigate(backPath)
             }
           }}
         >
           <ArrowLeft size={18} aria-hidden="true" />
-          <span>BACK TO COLLECTION</span>
+          <span>{backLabel}</span>
         </Link>
 
         <div className="action-row image-edit-actions">
@@ -154,15 +162,12 @@ function ImageEditor({
           </button>
 
           <Link
-            to={`/collections/${collection.id}/preview/images/${image.id}`}
+            to={previewPath}
             className="btn btn-secondary"
             onClick={(event) => {
               if (dirty) {
                 event.preventDefault()
-
-                requestNavigate(
-                  `/collections/${collection.id}/preview/images/${image.id}`
-                )
+                requestNavigate(previewPath)
               }
             }}
           >
@@ -204,7 +209,7 @@ function ImageEditor({
           disabled={!prev}
           onClick={() =>
             prev &&
-            requestNavigate(imagePath(collection.id, prev.id))
+            requestNavigate(imagePath(collection.id, prev.id, from))
           }
         >
           ◀
@@ -222,26 +227,12 @@ function ImageEditor({
           disabled={!next}
           onClick={() =>
             next &&
-            requestNavigate(imagePath(collection.id, next.id))
+            requestNavigate(imagePath(collection.id, next.id, from))
           }
         >
           ▶
         </button>
 
-      </div>
-
-      {/* ========================================
-          CURRENT IMAGE POSITION
-      ======================================== */}
-
-      <div
-        className="image-position-counter"
-        role="status"
-        aria-label={`Photo ${index + 1} of ${images.length}`}
-      >
-        {String(index + 1).padStart(2, '0')}
-        {' / '}
-        {String(images.length).padStart(2, '0')}
       </div>
 
       {/* ========================================

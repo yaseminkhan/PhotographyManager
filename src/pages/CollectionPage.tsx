@@ -4,7 +4,6 @@ import {
   Info,
   AlertTriangle,
   Plus,
-  Share2,
   Copy,
   Check,
   Lock,
@@ -232,8 +231,7 @@ function CollectionEditor({ collection }: { collection: Collection }) {
               className="btn btn-secondary collection-share-button"
               onClick={openShareDialog}
             >
-              <Share2 size={15} aria-hidden="true" />
-              <span>Share collection</span>
+              Share collection
             </button>
 
             <Switch checked={draft.isPrivate} onChange={setPendingPrivacy}>
@@ -270,9 +268,9 @@ function CollectionEditor({ collection }: { collection: Collection }) {
           <EditableText
             className="multiline"
             textClassName="muted"
-            label="general info"
+            label="collection description"
             multiline
-            placeholder="Add general info about this collection"
+            placeholder="Add description for this collection"
             value={draft.info}
             onChange={(info) =>
               setDraft((d) => ({

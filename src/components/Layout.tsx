@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { NavLink, Link, useLocation } from 'react-router'
 import { House, Images, ShoppingBag, Receipt, LogIn, LogOut } from 'lucide-react'
 import { useAuth } from '../data/auth'
+import { getPhotoOrigin } from '../data/origin'
 import Breadcrumbs from './Breadcrumbs'
 import DeletedToast from './DeletedToast'
 import './Layout.css'
@@ -19,6 +20,10 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   // Keep the full sidebar on the Home page.
   const isHomePage = location.pathname === '/'
+
+  const fromPurchasing =
+    location.pathname.startsWith('/collections/') &&
+    getPhotoOrigin(new URLSearchParams(location.search)) === 'purchasing'
 
   return (
     <div className={`app-shell ${isHomePage ? 'app-shell-home' : 'app-shell-collapsible'}`}>
@@ -41,6 +46,13 @@ export default function Layout({ children }: { children: ReactNode }) {
             const inSalesHistory =
               link.to === '/purchasing' && location.pathname.startsWith('/purchasing/history')
 
+            // A photo opened from the purchase page highlights Images for Purchase, not Collections
+            const highlighted = (isActive: boolean) => {
+              if (fromPurchasing && link.to === '/collections') return false
+              if (fromPurchasing && link.to === '/purchasing') return true
+              return isActive && !inSalesHistory
+            }
+
             return (
               <NavLink
                 key={link.to}
@@ -48,7 +60,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 end={link.to === '/'}
                 title={link.label}
                 className={({ isActive }) =>
-                  `site-sidebar-link${isActive && !inSalesHistory ? ' site-sidebar-link-active' : ''}`
+                  `site-sidebar-link${highlighted(isActive) ? ' site-sidebar-link-active' : ''}`
                 }
               >
                 <Icon

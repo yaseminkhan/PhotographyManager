@@ -157,6 +157,13 @@ const COLLECTION_3: SamplePhoto[] = [
   ['collection3/20241119_0331', LANDSCAPE],
 ]
 
+const COLLECTION_4: SamplePhoto[] = [
+  ['collection4/DSC08019-1', LANDSCAPE],
+  ['collection4/DSC08352', LANDSCAPE],
+  ['collection4/DSC08470', LANDSCAPE],
+  ['collection4/DSC08893', LANDSCAPE],
+]
+
 // Text for the sample photos. Fill in any title or description; a blank title falls back to the file name
 const SAMPLE_TEXT: Record<string, { title: string; description: string }> = {
   // Spain/Portugal
@@ -186,9 +193,14 @@ const SAMPLE_TEXT: Record<string, { title: string; description: string }> = {
   'collection3/20241119_0189': { title: 'Mount Fitz Roy 2', description: '' },
   'collection3/20241119_0230': { title: 'Mount Fitz Roy 3', description: '' },
   'collection3/20241119_0331': { title: 'Torres', description: 'The iconic Chilean granite towers' },
+
+  'collection4/DSC08019-1': { title: 'Glacial River Delta', description: '' },
+  'collection4/DSC08352': { title: 'Evening Cloud', description: '' },
+  'collection4/DSC08470': { title: 'Summit Ridge', description: '' },
+  'collection4/DSC08893': { title: 'Red Truss Bridge', description: '' },
 }
 
-// Every 4th photo is for sale; borrowed photos pass sell = false so a photo isn't listed twice
+// Every 4th photo is for sale, unless sell = false
 function makeSamples(collectionId: string, photos: SamplePhoto[], sell = true): ImageRecord[] {
   return photos.map(([path, aspectRatio], i) => {
     const forSale = sell && i % 4 === 0
@@ -214,7 +226,7 @@ function makeSamples(collectionId: string, photos: SamplePhoto[], sell = true): 
 // Written to the database the first time the app runs. Change this number
 // whenever the sample data above changes, so browsers that saved an older
 // version are reset to the new sample data.
-const SEED_VERSION = 1
+const SEED_VERSION = 3 // 2: Random has its own photos (collection4). 3: titles for them
 
 const seed = {
   collections: [
@@ -227,17 +239,8 @@ const seed = {
     ...makeSamples('1', COLLECTION_1),
     ...makeSamples('2', COLLECTION_2),
     ...makeSamples('3', COLLECTION_3),
-    ...makeSamples(
-      '5',
-      [
-        COLLECTION_1[2],
-        COLLECTION_2[0],
-        COLLECTION_3[3],
-        COLLECTION_1[7],
-        COLLECTION_2[4],
-      ],
-      false
-    ),
+    // Private collection: none of its photos start out for sale
+    ...makeSamples('5', COLLECTION_4, false),
   ],
 }
 

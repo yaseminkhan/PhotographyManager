@@ -116,7 +116,7 @@
   }
 }
 
-/* Header buttons: status | Save changes | Preview, then View sales history under both buttons */
+/* Header buttons: status | Save changes | Preview */
 .purchase-actions {
   display: grid;
   grid-template-columns: auto auto auto;
@@ -126,10 +126,6 @@
 
 .purchase-actions .btn {
   text-align: center;
-}
-
-.purchase-history-btn {
-  grid-column: 2 / -1;
 }
 
 @media (max-width: 800px) {
@@ -202,6 +198,28 @@
 .unlist-button:hover,
 .unlist-button:focus-visible {
   background: var(--color-text);
+}
+
+/* The images for sale measure their own width, so the button can fit narrow (portrait) photos */
+.sale-item .thumb-frame {
+  container-type: inline-size;
+}
+
+/* Never wider than the photo */
+.unlist-button {
+  max-width: calc(100% - 1rem);
+}
+
+/* On a narrow photo the label doesn't fit, so only the icon shows. The button keeps its
+   accessible name and gets a tooltip */
+@container (max-width: 190px) {
+  .unlist-button {
+    padding: 0.35rem;
+  }
+
+  .unlist-label {
+    display: none;
+  }
 }
 
 /* No hover on touch screens, so keep it visible there */

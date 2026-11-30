@@ -372,6 +372,57 @@
 }
 
 /* ========================================
+   FIT TO ONE SCREEN
+======================================== */
+
+/* On computer screens the photo pages (edit, preview and the visitor view) fill exactly
+   one screen with no scrolling. The page is a column the height of the window, and the
+   photo takes whatever height the title and details leave over. The gaps between parts
+   shrink a little on shorter screens */
+@media (min-width: 801px) {
+  .site-main:has(> .image-preview-page) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .image-preview-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    padding-top: clamp(0.75rem, 2.5vh, 1.75rem);
+    padding-bottom: clamp(0.75rem, 2.5vh, 1.75rem);
+  }
+
+  .image-preview-top-nav {
+    margin-bottom: clamp(10px, 3vh, 35px);
+  }
+
+  .image-preview-header {
+    margin-bottom: clamp(6px, 2vh, 25px);
+  }
+
+  .image-preview-header .page-title {
+    font-size: clamp(30px, 4.6vh, 42px);
+  }
+
+  .image-preview-page .viewer {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 240px; /* on very short windows the page scrolls rather than shrinking the photo further */
+    max-height: 750px;
+  }
+
+  .image-preview-info {
+    flex-shrink: 0;
+    margin-top: clamp(10px, 2.5vh, 25px);
+  }
+}
+
+/* ========================================
    RESPONSIVE DESIGN
 ======================================== */
 
@@ -529,7 +580,7 @@
 }
 
 /* Editable description */
-.image-edit-description .multiline {
+.image-edit-description :is(.editable-text, .editable-field).multiline {
   width: 100%;
   max-width: 600px;
 }

@@ -5,6 +5,7 @@ import { useAuth } from '../data/auth'
 import Thumbnail from '../components/Thumbnail'
 import { formatPrice } from '../data/currency'
 import { useLibrary } from '../data/library'
+import { photoLink } from '../data/origin'
 import './Purchasing.css'
 
 // What a customer sees: only the images for sale, each with its name and price
@@ -38,7 +39,7 @@ export default function PurchasingPreviewPage() {
               >
                 <Thumbnail
                   image={image}
-                  to={`/collections/${collectionId}/preview/images/${image.id}`}
+                  to={photoLink(`/collections/${collectionId}/preview/images/${image.id}`, { from: 'purchasing' })}
                   label={image.title}
                 />
                 <div className="sale-caption">

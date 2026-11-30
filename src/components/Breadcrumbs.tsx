@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router'
 import { ChevronRight } from 'lucide-react'
 import { useLibrary } from '../data/library'
 import { useAuth } from '../data/auth'
+import { getPhotoOrigin } from '../data/origin'
 import { withShareToken } from '../data/sharing'
 import './Breadcrumbs.css'
 
@@ -30,10 +31,38 @@ export default function Breadcrumbs() {
   }
 
   // ========================================
+  // PHOTO OPENED FROM THE PURCHASE PAGE
+  // ========================================
+
+  // The trail follows the path taken (Images for Purchase › photo) rather than the
+  // photo's collection
+  const isPhotoPage =
+    segments[0] === 'collections' &&
+    (segments[2] === 'images' || (segments[2] === 'preview' && segments[3] === 'images'))
+
+  if (isPhotoPage && getPhotoOrigin(new URLSearchParams(location.search)) === 'purchasing') {
+    const collection = getCollection(segments[1])
+    const isPreview = segments[2] === 'preview'
+    const image = collection?.images.find((img) => img.id === (isPreview ? segments[4] : segments[3]))
+
+    breadcrumbs.push({
+      label: 'Images for Purchase',
+      to: isAuthenticated ? '/purchasing' : '/purchasing/preview',
+    })
+
+    // The photographer previewing: the purchase page's own preview sits in between
+    if (isPreview && isAuthenticated) {
+      breadcrumbs.push({ label: 'Preview', to: '/purchasing/preview' })
+    }
+
+    breadcrumbs.push({ label: image?.title || 'Untitled Image' })
+  }
+
+  // ========================================
   // COLLECTIONS
   // ========================================
 
-  if (segments[0] === 'collections') {
+  else if (segments[0] === 'collections') {
     breadcrumbs.push({
       label: 'Collections',
       to: '/collections',

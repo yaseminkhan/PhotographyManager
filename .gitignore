@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Full-size camera originals; the app uses the smaller copies in src/assets/images
+image-originals/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
