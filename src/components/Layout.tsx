@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { NavLink, Link, useLocation } from 'react-router'
-import { House, Images, ShoppingBag, Receipt, LogIn, LogOut } from 'lucide-react'
+import { House, Images, ShoppingBag, Receipt, LogIn, LogOut, CircleHelp } from 'lucide-react'
 import { useAuth } from '../data/auth'
 import Breadcrumbs from './Breadcrumbs'
 import DeletedToast from './DeletedToast'
+import HelpDialog from './HelpDialog'
 import './Layout.css'
 
 const links = [
@@ -16,6 +17,7 @@ const links = [
 export default function Layout({ children }: { children: ReactNode }) {
   const location = useLocation()
   const { isAuthenticated, logout } = useAuth()
+  const [helpOpen, setHelpOpen] = useState(false)
 
   // Keep the full sidebar on the Home page.
   const isHomePage = location.pathname === '/'
@@ -64,6 +66,22 @@ export default function Layout({ children }: { children: ReactNode }) {
           })}
         </nav>
 
+        {/* Help for the current page */}
+        <button
+          type="button"
+          className="site-sidebar-logout site-sidebar-help"
+          title="HELP"
+          aria-haspopup="dialog"
+          onClick={() => setHelpOpen(true)}
+        >
+          <CircleHelp
+            className="site-sidebar-icon"
+            size={20}
+            strokeWidth={1.5}
+          />
+          <span className="site-sidebar-label">HELP</span>
+        </button>
+
         {/* Login / Logout */}
         <Link
           to={isAuthenticated ? '/' : '/login'}
@@ -103,6 +121,14 @@ export default function Layout({ children }: { children: ReactNode }) {
       </main>
 
       <DeletedToast />
+
+      {/* Outside the sidebar so the open dialog doesn't keep the sidebar expanded */}
+      <HelpDialog
+        open={helpOpen}
+        pathname={location.pathname}
+        isAuthenticated={isAuthenticated}
+        onClose={() => setHelpOpen(false)}
+      />
 
     </div>
   )

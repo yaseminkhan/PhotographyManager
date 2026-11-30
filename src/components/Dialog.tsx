@@ -6,10 +6,11 @@ type DialogProps = {
   children: ReactNode
   actions: ReactNode
   onClose: () => void
+  className?: string
 }
 
 // Modal built on the native <dialog> element (handles focus trapping and Escape)
-export default function Dialog({ open, title, children, actions, onClose }: DialogProps) {
+export default function Dialog({ open, title, children, actions, onClose, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -21,7 +22,7 @@ export default function Dialog({ open, title, children, actions, onClose }: Dial
   }, [open])
 
   return (
-    <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={ref} className={className ? `dialog ${className}` : 'dialog'} aria-labelledby={titleId} onClose={onClose}>
       <h2 id={titleId} className="dialog-title">
         {title}
       </h2>

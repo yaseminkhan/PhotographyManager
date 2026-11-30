@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import EditableText from '../components/EditableText'
 import Layout from '../components/Layout'
 import Switch from '../components/Switch'
@@ -8,6 +8,7 @@ import ViewerImage from '../components/ViewerImage'
 import { useLibrary, type Collection, type LibraryImage } from '../data/library'
 import { CURRENCY } from '../data/currency'
 import { useUnsavedChanges } from '../hooks/useUnsavedChanges'
+import { getReturnKey, getReturnPage, toPreviewReturn, withParams, type ReturnKey } from '../data/returnTo'
 import './ImagePages.css'
 
 type Draft = {
@@ -26,8 +27,8 @@ const toDraft = (image: LibraryImage): Draft => ({
 
 const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/
 
-const imagePath = (collectionId: string, imageId: string) =>
-  `/collections/${collectionId}/images/${imageId}`
+const imagePath = (collectionId: string, imageId: string, from: ReturnKey | null) =>
+  withParams(`/collections/${collectionId}/images/${imageId}`, { from })
 
 function formatFileSize(bytes?: number) {
   if (bytes === undefined) return 'Unavailable'
@@ -43,6 +44,16 @@ function ImageEditor({
   image: LibraryImage
 }) {
   const { updateImage } = useLibrary()
+  const [searchParams] = useSearchParams()
+
+  // Opened from the purchasing page: "Back" returns there instead of to the collection
+  const from = getReturnKey(searchParams)
+  const backPath = from ? getReturnPage(from).path : `/collections/${collection.id}`
+  const backLabel = from ? getReturnPage(from).label : 'BACK TO COLLECTION'
+  const previewPath = withParams(
+    `/collections/${collection.id}/preview/images/${image.id}`,
+    { from: toPreviewReturn(from) }
+  )
 
   const [draft, setDraft] = useState<Draft>(() => toDraft(image))
 
@@ -102,11 +113,11 @@ function ImageEditor({
       if ((e.target as Element).closest('input, textarea')) return
 
       if (e.key === 'ArrowLeft' && prev) {
-        requestNavigate(imagePath(collection.id, prev.id))
+        requestNavigate(imagePath(collection.id, prev.id, from))
       }
 
       if (e.key === 'ArrowRight' && next) {
-        requestNavigate(imagePath(collection.id, next.id))
+        requestNavigate(imagePath(collection.id, next.id, from))
       }
     }
 
@@ -125,17 +136,17 @@ function ImageEditor({
       <div className="image-preview-top-nav">
 
         <Link
-          to={`/collections/${collection.id}`}
+          to={backPath}
           className="image-page-back"
           onClick={(event) => {
             if (dirty) {
               event.preventDefault()
-              requestNavigate(`/collections/${collection.id}`)
+              requestNavigate(backPath)
             }
           }}
         >
           <ArrowLeft size={18} aria-hidden="true" />
-          <span>BACK TO COLLECTION</span>
+          <span>{backLabel}</span>
         </Link>
 
         <div className="action-row image-edit-actions">
@@ -154,15 +165,12 @@ function ImageEditor({
           </button>
 
           <Link
-            to={`/collections/${collection.id}/preview/images/${image.id}`}
+            to={previewPath}
             className="btn btn-secondary"
             onClick={(event) => {
               if (dirty) {
                 event.preventDefault()
-
-                requestNavigate(
-                  `/collections/${collection.id}/preview/images/${image.id}`
-                )
+                requestNavigate(previewPath)
               }
             }}
           >
@@ -204,7 +212,7 @@ function ImageEditor({
           disabled={!prev}
           onClick={() =>
             prev &&
-            requestNavigate(imagePath(collection.id, prev.id))
+            requestNavigate(imagePath(collection.id, prev.id, from))
           }
         >
           ◀
@@ -222,7 +230,7 @@ function ImageEditor({
           disabled={!next}
           onClick={() =>
             next &&
-            requestNavigate(imagePath(collection.id, next.id))
+            requestNavigate(imagePath(collection.id, next.id, from))
           }
         >
           ▶

@@ -1,0 +1,53 @@
+/* ========================================
+   HELP DIALOG
+======================================== */
+
+.dialog.help-dialog {
+  width: min(90vw, 34rem);
+}
+
+.help-section h3 {
+  margin: 0 0 6px;
+
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+
+  color: var(--color-text-muted);
+}
+
+.help-section ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin: 0;
+  padding-left: 1.2rem;
+
+  line-height: 1.5;
+}
+
+.help-section + .help-section {
+  margin-top: 0.5rem;
+}
+
+.help-section a {
+  color: var(--color-accent);
+}
+
+/* ========================================
+   SIDEBAR HELP BUTTON
+======================================== */
+
+/* A button styled like the sidebar's Login/Logout link above it */
+button.site-sidebar-help {
+  margin-bottom: 8px;
+
+  border: 0;
+  background: none;
+
+  text-align: left;
+  cursor: pointer;
+}

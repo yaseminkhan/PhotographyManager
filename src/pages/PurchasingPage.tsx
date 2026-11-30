@@ -144,7 +144,7 @@ export default function PurchasingPage() {
                     key={`${collectionId}-${image.id}`}
                     style={{ '--ar': image.aspectRatio } as CSSProperties}
                   >
-                    <Thumbnail image={image} to={`/collections/${collectionId}/images/${image.id}`} label={image.title}>
+                    <Thumbnail image={image} to={`/collections/${collectionId}/images/${image.id}?from=purchasing`} label={image.title}>
                       {/* Labelled, neutral and inside the image, so it reads differently from the red
                           trash can that deletes a photo for good */}
                       <button

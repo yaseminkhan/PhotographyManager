@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { useLibrary } from '../data/library'
 import { useAuth } from '../data/auth'
 import { withShareToken } from '../data/sharing'
+import { getReturnKey } from '../data/returnTo'
 import './Breadcrumbs.css'
 
 type Breadcrumb = {
@@ -33,7 +34,32 @@ export default function Breadcrumbs() {
   // COLLECTIONS
   // ========================================
 
-  if (segments[0] === 'collections') {
+  // An image opened from the purchasing pages sits under Images for Purchase, matching its Back link
+  const from = getReturnKey(new URLSearchParams(location.search))
+
+  if (from && segments[0] === 'collections') {
+    const collection = getCollection(segments[1])
+    const imageId = segments[2] === 'preview' ? segments[4] : segments[3]
+    const image = collection?.images.find((img) => img.id === imageId)
+
+    breadcrumbs.push({
+      label: 'Images for Purchase',
+      to: isAuthenticated ? '/purchasing' : '/purchasing/preview',
+    })
+
+    if (from === 'purchasing-preview' && isAuthenticated) {
+      breadcrumbs.push({
+        label: 'Preview',
+        to: '/purchasing/preview',
+      })
+    }
+
+    breadcrumbs.push({
+      label: image?.title || 'Untitled Image',
+    })
+  }
+
+  else if (segments[0] === 'collections') {
     breadcrumbs.push({
       label: 'Collections',
       to: '/collections',

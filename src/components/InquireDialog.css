@@ -1,0 +1,65 @@
+/* ========================================
+   INQUIRE BUTTON AND DIALOG
+======================================== */
+
+.image-inquire-button,
+.inquire-email-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inquire-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inquire-email-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+}
+
+.inquire-email {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.inquire-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  color: var(--color-text);
+
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.inquire-copy:hover,
+.inquire-copy:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

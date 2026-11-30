@@ -38,7 +38,7 @@ export default function PurchasingPreviewPage() {
               >
                 <Thumbnail
                   image={image}
-                  to={`/collections/${collectionId}/preview/images/${image.id}`}
+                  to={`/collections/${collectionId}/preview/images/${image.id}?from=purchasing-preview`}
                   label={image.title}
                 />
                 <div className="sale-caption">
