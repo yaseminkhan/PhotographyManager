@@ -5,6 +5,7 @@ import { useAuth } from '../data/auth'
 import Thumbnail from '../components/Thumbnail'
 import { formatPrice } from '../data/currency'
 import { useLibrary } from '../data/library'
+import { withParams } from '../data/returnTo'
 import './Purchasing.css'
 
 // What a customer sees: only the images for sale, each with its name and price
@@ -22,7 +23,7 @@ export default function PurchasingPreviewPage() {
     <Layout>
       <div className="page">
         <header className="page-header">
-          <h1 className="page-title">Available for purchase</h1>
+          <h1 className="page-title">Purchasing</h1>
           {isAuthenticated && <Link to="/purchasing" className="btn btn-secondary">
             Exit preview
           </Link>}
@@ -38,7 +39,7 @@ export default function PurchasingPreviewPage() {
               >
                 <Thumbnail
                   image={image}
-                  to={`/collections/${collectionId}/preview/images/${image.id}?from=purchasing-preview`}
+                  to={withParams(`/collections/${collectionId}/preview/images/${image.id}`, { from: 'purchasing-preview' })}
                   label={image.title}
                 />
                 <div className="sale-caption">

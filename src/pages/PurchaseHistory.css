@@ -321,6 +321,8 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 
   color: #ffffff;
   white-space: nowrap;

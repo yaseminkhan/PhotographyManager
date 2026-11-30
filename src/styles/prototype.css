@@ -153,10 +153,12 @@ p {
   background: var(--button);
   color: var(--button-text);
 
+  /* Same type as every other button on the site: small, light, all caps */
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 1px;
+  text-transform: uppercase;
 
   text-decoration: none;
   cursor: pointer;
@@ -475,12 +477,17 @@ p {
   border-bottom-color: var(--border);
 }
 
+/* While editing, the field gets a tinted box so it's easy to see even when empty.
+   The negative margin keeps the text where it was before editing started */
 .editable-field {
   width: 100%;
-  min-width: min(12rem, 100%); /* room to type even when the text is short or empty */
+  min-width: min(18rem, 70vw); /* room to type even when the text is short or empty */
+  margin-left: -0.5rem;
+  padding-inline: 0.5rem;
 
   border-bottom-color: var(--color-accent);
   box-shadow: 0 1px 0 var(--color-accent);
+  background: var(--color-sidebar);
 
   color: var(--text);
   resize: none;
@@ -488,8 +495,27 @@ p {
   field-sizing: content;
 }
 
+.editable-field::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* field-sizing ignores rows, so keep the multi-line box at least three lines tall */
+textarea.editable-field {
+  min-height: calc(3lh + 0.4rem);
+}
+
 .editable-field:focus-visible {
   outline: none;
+}
+
+/* Holds the pencil: as tall as one line of the text, so the pencil lines up with the
+   middle of the first line. Font classes like .title-text below set the line size */
+.editable-icon {
+  display: flex;
+  align-items: center;
+  height: calc(1lh + 0.4rem + 1px); /* one line + the text's padding and underline */
+  line-height: 1.4;
 }
 
 /* Collection title */

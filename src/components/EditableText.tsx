@@ -54,6 +54,7 @@ export default function EditableText({
     className: `editable-field ${className}`,
     'aria-label': label.charAt(0).toUpperCase() + label.slice(1),
     autoFocus: true,
+    placeholder, // an empty field still shows what to type
     value,
     onBlur: finish,
   }
@@ -77,7 +78,10 @@ export default function EditableText({
           onKeyDown={(e) => e.key === 'Enter' && finish()}
         />
       )}
-      <EditButton label={label} editing={editing} onClick={() => (editing ? finish() : setEditing(true))} />
+      {/* Takes the text's font classes so it's one line tall and the button centres on the first line */}
+      <span className={`editable-icon ${className}`}>
+        <EditButton label={label} editing={editing} onClick={() => (editing ? finish() : setEditing(true))} />
+      </span>
     </div>
   )
 }

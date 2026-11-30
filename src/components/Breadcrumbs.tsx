@@ -31,13 +31,23 @@ export default function Breadcrumbs() {
   }
 
   // ========================================
+  // PHOTO OPENED FROM THE PURCHASE PAGE
+  // ========================================
+
+  // The trail follows the path taken (Images for Purchase › photo) rather than the
+  // photo's collection.
+  const isPhotoPage =
+    segments[0] === 'collections' &&
+    (segments[2] === 'images' || (segments[2] === 'preview' && segments[3] === 'images'))
+
+  // ========================================
   // COLLECTIONS
   // ========================================
 
   // An image opened from the purchasing pages sits under Images for Purchase, matching its Back link
   const from = getReturnKey(new URLSearchParams(location.search))
 
-  if (from && segments[0] === 'collections') {
+  if (from && isPhotoPage) {
     const collection = getCollection(segments[1])
     const imageId = segments[2] === 'preview' ? segments[4] : segments[3]
     const image = collection?.images.find((img) => img.id === imageId)
@@ -58,7 +68,6 @@ export default function Breadcrumbs() {
       label: image?.title || 'Untitled Image',
     })
   }
-
   else if (segments[0] === 'collections') {
     breadcrumbs.push({
       label: 'Collections',

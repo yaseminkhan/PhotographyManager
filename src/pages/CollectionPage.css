@@ -77,35 +77,36 @@
    RIGHT-SIDE CONTROLS
 ======================================== */
 
+/* Two rows on a shared grid so the buttons line up in columns:
+   status | Save changes     | Preview
+          | Share collection | Private switch */
 .collection-edit-controls {
   position: absolute;
   top: 0;
   right: 0;
 
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-
-  gap: 14px;
-  flex-shrink: 0;
-}
-
-.collection-edit-top-actions {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: auto auto auto;
   align-items: center;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
+  justify-content: end;
 
   gap: 12px;
-  margin: 0;
 }
 
-.collection-edit-top-actions > * {
-  flex-shrink: 0;
+/* The row wrappers pass their children straight to the grid */
+.collection-edit-top-actions,
+.collection-edit-privacy {
+  display: contents;
+}
+
+.collection-edit-controls .btn {
+  text-align: center;
+  white-space: nowrap;
 }
 
 .collection-edit-top-actions .save-status {
+  justify-self: end;
+
   font-family: var(--font-body);
   font-size: 12px;
   color: var(--color-text-muted);
@@ -115,44 +116,15 @@
    PRIVACY AND SHARING CONTROLS
 ======================================== */
 
-.collection-edit-privacy {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-end;
-
-  gap: 22px;
-  width: 100%;
+/* Share collection sits under Save changes, the Private switch under Preview */
+.collection-share-button {
+  grid-column: 2;
 }
 
 .collection-edit-privacy .toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-
+  justify-self: end;
   gap: 10px;
   margin: 0;
-
-  flex-shrink: 0;
-}
-
-.collection-edit-page .collection-share-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 8px;
-  padding: 8px 12px;
-  margin: 0;
-
-  font-family: var(--font-body);
-  font-size: 12px;
-
-  white-space: nowrap;
-}
-
-.collection-share-button svg {
-  flex-shrink: 0;
 }
 
 /* ========================================
@@ -422,8 +394,9 @@
 
   font-family: var(--font-body);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 1px;
+  text-transform: uppercase;
 
   cursor: pointer;
 
@@ -516,7 +489,6 @@
   .collection-edit-controls {
     position: static;
     width: 100%;
-    align-items: flex-end;
   }
 
   .collection-edit-header {
@@ -538,26 +510,24 @@
     letter-spacing: 0;
   }
 
+  /* Phones: the status gets its own line above the buttons */
   .collection-edit-controls {
-    width: 100%;
-    align-items: flex-start;
-  }
-
-  .collection-edit-top-actions {
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    grid-template-columns: auto auto;
+    justify-content: start;
     gap: 8px;
   }
 
-  .collection-edit-privacy {
-    justify-content: flex-start;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
+  .collection-edit-top-actions .save-status {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .collection-share-button {
+    grid-column: 1;
   }
 
   .collection-edit-privacy .toggle {
-    justify-content: flex-start;
+    justify-self: start;
   }
 
   .collection-edit-header {

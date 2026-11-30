@@ -239,20 +239,6 @@ function ImageEditor({
       </div>
 
       {/* ========================================
-          CURRENT IMAGE POSITION
-      ======================================== */}
-
-      <div
-        className="image-position-counter"
-        role="status"
-        aria-label={`Photo ${index + 1} of ${images.length}`}
-      >
-        {String(index + 1).padStart(2, '0')}
-        {' / '}
-        {String(images.length).padStart(2, '0')}
-      </div>
-
-      {/* ========================================
           IMAGE INFORMATION
       ======================================== */}
 
