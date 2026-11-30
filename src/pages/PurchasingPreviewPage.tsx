@@ -23,7 +23,7 @@ export default function PurchasingPreviewPage() {
     <Layout>
       <div className="page">
         <header className="page-header">
-          <h1 className="page-title">Available for purchase</h1>
+          <h1 className="page-title">Purchasing</h1>
           {isAuthenticated && <Link to="/purchasing" className="btn btn-secondary">
             Exit preview
           </Link>}
