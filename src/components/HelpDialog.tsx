@@ -58,7 +58,7 @@ function getPageHelp(pathname: string, isAuthenticated: boolean): HelpTopic {
     return {
       title: 'Images for purchase',
       tips: [
-        'To sell a photo, select it under "Not available for purchase", set its price, then select Save changes.',
+        'To sell a photo, select it under "Not Available", set its price, then select Save changes.',
         'Change a price by typing in the box under the photo. Prices are in Canadian dollars, such as 25 or 25.50.',
         '"Remove from sale" only takes the photo off sale. It stays in its collection.',
         'Select a photo that is for sale to edit its details. "Back" brings you back here.',

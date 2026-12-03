@@ -53,7 +53,7 @@ export default function Breadcrumbs() {
     const image = collection?.images.find((img) => img.id === imageId)
 
     breadcrumbs.push({
-      label: 'Images for Purchase',
+      label: 'Prints Available for Purchase',
       to: isAuthenticated ? '/purchasing' : '/purchasing/preview',
     })
 
@@ -147,7 +147,7 @@ export default function Breadcrumbs() {
 
   else if (segments[0] === 'purchasing') {
     breadcrumbs.push({
-      label: 'Images for Purchase',
+      label: 'Prints Available for Purchase',
       to: isAuthenticated
         ? '/purchasing'
         : '/purchasing/preview',

@@ -112,7 +112,7 @@ export default function PurchasingPage() {
       <form className="page" onSubmit={submit}>
         {/* Status, Save changes and Preview on top like the collection page. Sales history is in the sidebar */}
         <header className="page-header">
-          <h1 className="page-title">Purchasing</h1>
+          <h1 className="page-title">Prints Available for Purchase</h1>
           <div className="purchase-actions">
             <span className="save-status" role="status" aria-live="polite">
               {status}
@@ -128,7 +128,7 @@ export default function PurchasingPage() {
         </header>
 
         <section className="purchase-section">
-          <h2 className="section-heading">Images available for purchase</h2>
+          <h2 className="section-heading">Available</h2>
           {saleImages.length > 0 ? (
             <ul className="image-grid">
               {saleImages.map(({ collectionId, image }) => {
@@ -186,15 +186,15 @@ export default function PurchasingPage() {
               })}
             </ul>
           ) : (
-            <p className="muted">No images are currently available for purchase.</p>
+            <p className="muted">No prints are currently available for purchase.</p>
           )}
         </section>
 
         <section className="purchase-section">
-          <h2 className="section-heading">Not available for purchase</h2>
+          <h2 className="section-heading">Not Available</h2>
           {unavailableByCollection.length > 0 && (
             <p className="section-hint muted">
-              Click an image to set its price and add it to the images available for purchase. Save changes to make it
+              Click an image to set its price and add it to the prints available for purchase. Save changes to make it
               available to customers.
             </p>
           )}
@@ -228,7 +228,7 @@ export default function PurchasingPage() {
               </div>
             ))
           ) : (
-            <p className="muted">Every image is available for purchase.</p>
+            <p className="muted">Every image is available for purchase as a print.</p>
           )}
         </section>
       </form>

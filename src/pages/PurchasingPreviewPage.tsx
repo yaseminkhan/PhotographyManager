@@ -23,7 +23,7 @@ export default function PurchasingPreviewPage() {
     <Layout>
       <div className="page">
         <header className="page-header">
-          <h1 className="page-title">Prints available for purchase</h1>
+          <h1 className="page-title">Prints Available for Purchase</h1>
           {isAuthenticated && <Link to="/purchasing" className="btn btn-secondary">
             Exit preview
           </Link>}
@@ -52,7 +52,7 @@ export default function PurchasingPreviewPage() {
             ))}
           </ul>
         ) : (
-          <p className="muted">No images are currently available for purchase.</p>
+          <p className="muted">No prints are currently available for purchase.</p>
         )}
       </div>
     </Layout>
