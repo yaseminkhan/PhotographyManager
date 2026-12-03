@@ -4,7 +4,6 @@
 
 .collections-page {
   width: 100%;
-  min-height: 100vh;
   padding: 65px 60px 80px;
   box-sizing: border-box;
   background-color: var(--color-background);

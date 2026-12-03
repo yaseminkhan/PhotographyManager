@@ -10,7 +10,7 @@
   width: 100%;
   min-height: 100vh;
 
-  padding: 40px 20px;
+  padding: clamp(8px, 4vh, 40px) 20px;
   box-sizing: border-box;
 
   background-color: #f3f0e8;
@@ -30,7 +30,7 @@
   width: 100%;
   max-width: 480px;
 
-  padding: 30px 20px;
+  padding: clamp(0px, 3vh, 30px) 20px;
   box-sizing: border-box;
 }
 
@@ -80,7 +80,7 @@
 
   background-color: #bcb5a9;
 
-  margin: 55px 0;
+  margin: clamp(16px, 5vh, 55px) 0;
 }
 
 /* ========================================
@@ -103,7 +103,7 @@
 
   color: #302a2a;
 
-  margin: 0 0 45px;
+  margin: 0 0 clamp(16px, 4vh, 45px);
 }
 
 /* ========================================
@@ -116,7 +116,7 @@
   align-items: center;
 
   width: 100%;
-  gap: 30px;
+  gap: clamp(14px, 3vh, 30px);
 }
 
 .login-error {
